@@ -124,7 +124,7 @@ export default function Sidebar({ isMobileOpen, onMobileClose }) {
                         ${collapsed ? 'justify-center' : ''}
                       `}
                       style={{
-                        ...(isActive ? { borderLeft: `3px solid ${themeColor}` } : {}),
+                        ...(active ? { borderLeft: `3px solid ${themeColor}` } : {}),
                         ...(collapsed ? { paddingLeft: '0.75rem', paddingRight: '0.75rem' } : {}),
                       }}
                       aria-current={active ? 'page' : undefined}

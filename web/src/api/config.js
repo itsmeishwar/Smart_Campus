@@ -1,8 +1,9 @@
 import { USE_MOCK, client, delay } from './client'
 import { mockConfig } from './mock/data'
+import { getConfig as getMockConfig } from './mock/auth'
 
 export async function getConfig() {
-  if (USE_MOCK) { await delay(); return mockConfig }
+  if (USE_MOCK) return getMockConfig()
   const { data } = await client.get('/me/config')
   return data
 }
