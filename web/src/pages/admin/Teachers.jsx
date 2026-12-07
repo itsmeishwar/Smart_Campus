@@ -22,10 +22,24 @@ export default function Teachers() {
   const openEdit = (t) => { setEditing(t); setForm({ name: t.name, email: t.email, phone: t.phone, department: t.department }); setModal(true) }
 
   const columns = [
-    { key: 'name', label: 'Name' },
-    { key: 'email', label: 'Email' },
+    { key: 'name', label: 'Name', render: (r) => (
+      <div>
+        <p className="font-medium text-slate-900">{r.name}</p>
+        <p className="text-[11px] text-slate-500">{r.designation || 'Faculty'}</p>
+      </div>
+    )},
+    { key: 'email', label: 'Contact', render: (r) => (
+      <div>
+        <p className="text-sm text-slate-600">{r.email}</p>
+        <p className="text-[11px] text-slate-400">{r.phone}</p>
+      </div>
+    )},
     { key: 'department', label: 'Department' },
-    { key: 'active', label: 'Status', render: (r) => r.active ? 'Active' : 'Inactive' },
+    { key: 'active', label: 'Status', render: (r) => (
+      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${r.active ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}`}>
+        {r.active ? 'Active' : 'Inactive'}
+      </span>
+    )},
     { key: 'actions', label: 'Actions', render: (r) => (
       <div className="flex gap-2">
         <button onClick={() => openEdit(r)} className="text-blue-600 text-sm">Edit</button>

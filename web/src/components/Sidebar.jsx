@@ -107,7 +107,7 @@ export default function Sidebar({ isMobileOpen, onMobileClose }) {
           </button>
         </div>
 
-        <nav className="scrollbar-thin flex-1 space-y-5 overflow-y-auto px-3 py-5" aria-label="Navigation sections">
+        <nav className="scrollbar-thin flex-1 space-y-5 overflow-x-hidden overflow-y-auto px-3 py-5" aria-label="Navigation sections">
           {sidebarConfig.map(section => (
             <div key={section.section}>
               <div className={`mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 ${textClasses}`}>
@@ -122,7 +122,7 @@ export default function Sidebar({ isMobileOpen, onMobileClose }) {
                       key={item.key}
                       to={item.path}
                       onClick={closeMobileDrawer}
-                      className={`sidebar-tooltip group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${collapsed ? 'lg:justify-center' : ''} ${active ? 'font-semibold shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}
+                      className={`sidebar-item sidebar-tooltip group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${collapsed ? 'lg:justify-center' : ''} ${active ? 'active font-semibold shadow-sm' : 'text-slate-600'}`}
                       style={active ? { backgroundColor: `${themeColor}12`, color: themeColor, '--tw-ring-color': themeColor } : { '--tw-ring-color': themeColor }}
                       data-tooltip={collapsed ? item.label : undefined}
                       aria-current={active ? 'page' : undefined}
@@ -142,7 +142,7 @@ export default function Sidebar({ isMobileOpen, onMobileClose }) {
           <button
             type="button"
             onClick={() => setComingSoonOpen(value => !value)}
-            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${collapsed ? 'lg:justify-center' : ''}`}
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-slate-600 transition-all duration-200 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${collapsed ? 'lg:justify-center' : ''}`}
             style={{ '--tw-ring-color': themeColor }}
             aria-expanded={comingSoonOpen}
             aria-controls="coming-soon-items"
@@ -163,7 +163,7 @@ export default function Sidebar({ isMobileOpen, onMobileClose }) {
                     <button
                       type="button"
                       onClick={() => toggleGroup(group.group)}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 transition hover:bg-slate-50 hover:text-slate-600"
+                      className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400 transition-all duration-200 hover:bg-slate-50 hover:text-slate-600"
                       aria-expanded={isGroupOpen}
                     >
                       {group.group}
@@ -176,7 +176,7 @@ export default function Sidebar({ isMobileOpen, onMobileClose }) {
                             key={item.key}
                             type="button"
                             onClick={() => { navigate(`/coming-soon/${item.key}`); closeMobileDrawer() }}
-                            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
+                            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-500 transition-all duration-200 hover:bg-slate-50 hover:text-slate-800"
                             role="listitem"
                           >
                             <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />
@@ -200,9 +200,6 @@ export default function Sidebar({ isMobileOpen, onMobileClose }) {
               <p className="truncate text-sm font-semibold text-slate-900">{user?.name || 'User'}</p>
               <p className="truncate text-xs capitalize text-slate-500">{user?.role?.toLowerCase() || 'user'}</p>
             </div>
-            <button type="button" onClick={handleLogout} className="shrink-0 rounded-lg p-2 text-slate-400 transition hover:bg-white hover:text-red-600 focus-visible:outline-none focus-visible:ring-2" style={{ '--tw-ring-color': themeColor }} aria-label="Logout" title="Logout">
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-            </button>
           </div>
         </div>
       </aside>

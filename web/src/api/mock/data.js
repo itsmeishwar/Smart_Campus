@@ -177,29 +177,33 @@ export const mockConfig = {
 }
 
 export const mockTeachers = [
-  { id: 1, name: 'Dr. Sharma', email: 'sharma@sc.edu', phone: '9800000001', department: 'Computer Science', active: true },
-  { id: 2, name: 'Prof. Thapa', email: 'thapa@sc.edu', phone: '9800000002', department: 'Mathematics', active: true },
-  { id: 3, name: 'Ms. Rai', email: 'rai@sc.edu', phone: '9800000003', department: 'English', active: false },
+  { id: 1, name: 'Dr. Rajesh Sharma', email: 'rajesh.sharma@smartcampus.edu', phone: '+977-9841234567', department: 'Computer Science', active: true, designation: 'Head of Department' },
+  { id: 2, name: 'Prof. Anjali Thapa', email: 'anjali.thapa@smartcampus.edu', phone: '+977-9851098765', department: 'Information Technology', active: true, designation: 'Senior Lecturer' },
+  { id: 3, name: 'Mr. Binod Rai', email: 'binod.rai@smartcampus.edu', phone: '+977-9812345678', department: 'Software Engineering', active: false, designation: 'Assistant Professor' },
+  { id: 4, name: 'Ms. Sunita Gurung', email: 'sunita.g@smartcampus.edu', phone: '+977-9801122334', department: 'Data Science', active: true, designation: 'Lecturer' },
 ]
 
 export const mockStudents = [
-  { id: 1, name: 'Aarav Shrestha', rollNo: 'BCA001', program: 'BCA', section: 'A', attendance: 82 },
-  { id: 2, name: 'Sita Karki', rollNo: 'BCA002', program: 'BCA', section: 'A', attendance: 65 },
-  { id: 3, name: 'Bikash Gurung', rollNo: 'BCA003', program: 'BCA', section: 'B', attendance: 90 },
+  { id: 1, name: 'Aarav Shrestha', rollNo: '2023-CS-001', program: 'BCA', section: 'A', attendance: 85.5, status: 'Active', email: 'aarav.s@student.sc.edu' },
+  { id: 2, name: 'Sita Karki', rollNo: '2023-CS-002', program: 'BCA', section: 'A', attendance: 64.2, status: 'On Probation', email: 'sita.k@student.sc.edu' },
+  { id: 3, name: 'Bikash Gurung', rollNo: '2023-IT-045', program: 'BIT', section: 'B', attendance: 92.0, status: 'Active', email: 'bikash.g@student.sc.edu' },
+  { id: 4, name: 'Maya Poudel', rollNo: '2023-IT-046', program: 'BIT', section: 'B', attendance: 78.8, status: 'Active', email: 'maya.p@student.sc.edu' },
+  { id: 5, name: 'Rohan Chaudhary', rollNo: '2023-SE-012', program: 'BE Software', section: 'A', attendance: 45.5, status: 'At Risk', email: 'rohan.c@student.sc.edu' },
 ]
 
 export const mockDashboard = {
-  totalStudents: 30,
-  totalTeachers: 3,
-  activeCourses: 4,
-  todayAttendance: 78,
+  totalStudents: 1250,
+  totalTeachers: 85,
+  activeCourses: 42,
+  todayAttendance: 91.5,
   trend: [
-    { day: 'Mon', value: 72 }, { day: 'Tue', value: 75 }, { day: 'Wed', value: 80 },
-    { day: 'Thu', value: 76 }, { day: 'Fri', value: 78 }, { day: 'Sat', value: 70 }, { day: 'Sun', value: 68 },
+    { day: 'Mon', value: 92 }, { day: 'Tue', value: 88 }, { day: 'Wed', value: 94 },
+    { day: 'Thu', value: 91 }, { day: 'Fri', value: 89 }, { day: 'Sat', value: 45 }, { day: 'Sun', value: 0 },
   ],
   lowAttendance: mockStudents.filter((s) => s.attendance < 75),
   recentNotices: [
-    { id: 1, title: 'Welcome to new semester', body: 'Classes start Monday.' },
-    { id: 2, title: 'Library hours updated', body: 'Open 8am-6pm.' },
+    { id: 1, title: 'Final Examination Schedule', body: 'The final examination for Fall 2026 starts from Dec 15. Check the portal for details.', date: '2026-12-05' },
+    { id: 2, title: 'Winter Vacation Announcement', body: 'The institute will remain closed from Dec 24 to Jan 2 for winter break.', date: '2026-12-06' },
+    { id: 3, title: 'Guest Lecture: AI in Education', body: 'Join us for an insightful session by Dr. Smith on Dec 10 at the main hall.', date: '2026-12-07' },
   ],
 }

@@ -1,4 +1,14 @@
-export function StatCard({ title, value }) { return <div className="bg-white rounded shadow p-4"><div className="text-sm text-gray-500">{title}</div><div className="text-2xl font-bold">{value}</div></div> }
+export function StatCard({ title, value, icon }) {
+  return (
+    <div className="bg-white rounded-xl border p-5 shadow-sm flex items-center justify-between">
+      <div>
+        <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">{title}</div>
+        <div className="text-2xl font-bold text-slate-800">{value}</div>
+      </div>
+      {icon && <div className="p-3 bg-slate-50 rounded-xl">{icon}</div>}
+    </div>
+  )
+}
 export function EmptyState({ text }) { return <div className="text-center text-gray-500 py-8">{text}</div> }
 export function FormField({ label, ...props }) { return <div className="mb-3"><label className="block text-sm mb-1">{label}</label><input className="border rounded w-full px-3 py-2" {...props} /></div> }
 export function Modal({ open, onClose, title, children }) { if (!open) return null; return <div className="fixed inset-0 bg-black/40 flex items-center justify-center"><div className="bg-white rounded p-6 w-full max-w-md"><div className="flex justify-between mb-4"><h2 className="font-bold">{title}</h2><button onClick={onClose}>X</button></div>{children}</div></div> }
