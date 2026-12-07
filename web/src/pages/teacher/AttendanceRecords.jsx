@@ -1,0 +1,1 @@
+export default function AttendanceRecords(){ return <div><h1 className='text-2xl font-bold mb-4'>Attendance Records</h1><p className='text-gray-600'>Past sessions, change status with reason (TODO)</p></div> }

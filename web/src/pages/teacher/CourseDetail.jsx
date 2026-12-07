@@ -1,0 +1,1 @@
+export default function CourseDetail(){ return <div><h1 className='text-2xl font-bold mb-4'>Course Detail</h1><p className='text-gray-600'>Tabs: Students, Sessions, Resources, Notices (Students and Sessions working, others simple lists)</p></div> }

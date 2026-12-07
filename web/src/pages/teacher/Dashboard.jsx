@@ -1,0 +1,1 @@
+export default function Dashboard() { return <div><h1 className="text-2xl font-bold mb-2">Teacher Dashboard</h1><p className="text-gray-600">TODO: today's classes, start attendance, summary.</p></div> }

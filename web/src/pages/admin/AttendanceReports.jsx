@@ -1,0 +1,1 @@
+export default function AttendanceReports(){ return <div><h1 className='text-2xl font-bold mb-4'>Attendance Reports</h1><p className='text-gray-600'>Filters, per-student percentage, flags, CSV export (TODO)</p></div> }

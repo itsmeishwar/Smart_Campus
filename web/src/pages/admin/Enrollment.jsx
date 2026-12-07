@@ -1,0 +1,1 @@
+export default function Enrollment(){ return <div><h1 className='text-2xl font-bold mb-4'>Enrollment</h1><p className='text-gray-600'>Assign teacher to course, enroll section or students (TODO)</p></div> }

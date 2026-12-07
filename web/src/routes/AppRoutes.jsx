@@ -1,0 +1,100 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import Login from '../pages/admin/Login'
+import AdminLayout from '../layouts/AdminLayout'
+import TeacherLayout from '../layouts/TeacherLayout'
+import StudentLayout from '../layouts/StudentLayout'
+import Dashboard from '../pages/admin/Dashboard'
+import Teachers from '../pages/admin/Teachers'
+import Placeholder from '../pages/admin/Placeholder'
+import TDashboard from '../pages/teacher/Dashboard'
+import TMyCourses from '../pages/teacher/MyCourses'
+import TCourseDetail from '../pages/teacher/CourseDetail'
+import TStartAttendance from '../pages/teacher/StartAttendance'
+import TLiveSession from '../pages/teacher/LiveSession'
+import TAttendanceRecords from '../pages/teacher/AttendanceRecords'
+import TLibrary from '../pages/teacher/Library'
+import TStudents from '../pages/teacher/Students'
+import TNotices from '../pages/teacher/Notices'
+import TPlaceholder from '../pages/teacher/Placeholder'
+import SDashboard from '../pages/student/Dashboard'
+import SAttendance from '../pages/student/Attendance'
+import SLibrary from '../pages/student/Library'
+import SRoadmap from '../pages/student/Roadmap'
+import InstitutionSettings from '../pages/admin/InstitutionSettings'
+import AcademicStructure from '../pages/admin/AcademicStructure'
+import AdminStudents from '../pages/admin/Students'
+import Enrollment from '../pages/admin/Enrollment'
+import AdminLibrary from '../pages/admin/Library'
+import AttendanceReports from '../pages/admin/AttendanceReports'
+import SkillsCatalog from '../pages/admin/SkillsCatalog'
+import AdminNotices from '../pages/admin/Notices'
+import AuditLog from '../pages/admin/AuditLog'
+import ComingSoon from '../pages/ComingSoon'
+import SNotices from '../pages/student/Notices'
+import SProfile from '../pages/student/Profile'
+import SMyCourses from '../pages/student/MyCourses'
+
+function Guard({ role, children }) {
+  const { user } = useAuth()
+  if (!user) return <Navigate to="/login" replace />
+  if (user.role !== role) {
+    const destination = user.role === 'TEACHER' ? '/teacher' : user.role === 'STUDENT' ? '/student' : '/admin'
+    return <Navigate to={destination} replace />
+  }
+  return children
+}
+
+export default function AppRoutes() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/coming-soon/:moduleKey" element={<ComingSoon />} />
+        <Route path="/admin" element={<Guard role="ADMIN"><AdminLayout /></Guard>}>
+          <Route index element={<Dashboard />} />
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="teachers" element={<Teachers />} />
+          <Route path="institution-settings" element={<InstitutionSettings />} />
+          <Route path="academic-structure" element={<AcademicStructure />} />
+          <Route path="students" element={<AdminStudents />} />
+          <Route path="enrollment" element={<Enrollment />} />
+          <Route path="library" element={<AdminLibrary />} />
+          <Route path="attendance-reports" element={<AttendanceReports />} />
+          <Route path="skills-catalog" element={<SkillsCatalog />} />
+          <Route path="notices" element={<AdminNotices />} />
+          <Route path="audit-log" element={<AuditLog />} />
+        </Route>
+        <Route path="/teacher" element={<Guard role="TEACHER"><TeacherLayout /></Guard>}>
+          <Route index element={<TDashboard />} />
+          <Route path="dashboard" element={<TDashboard />} />
+          <Route path="my-courses" element={<TMyCourses />} />
+          <Route path="course-detail" element={<TCourseDetail />} />
+          <Route path="start-attendance" element={<TStartAttendance />} />
+          <Route path="live" element={<TLiveSession />} />
+          <Route path="attendance-records" element={<TAttendanceRecords />} />
+          <Route path="library" element={<TLibrary />} />
+          <Route path="students" element={<TStudents />} />
+          <Route path="notices" element={<TNotices />} />
+          <Route path="*" element={<TPlaceholder title="Teacher Page" />} />
+        </Route>
+        <Route path="/student" element={<Guard role="STUDENT"><StudentLayout /></Guard>}>
+          <Route index element={<SDashboard />} />
+          <Route path="dashboard" element={<SDashboard />} />
+          <Route path="attendance" element={<SAttendance />} />
+          <Route path="library" element={<SLibrary />} />
+          <Route path="roadmap" element={<SRoadmap />} />
+          <Route path="notices" element={<SNotices />} />
+          <Route path="profile" element={<SProfile />} />
+          <Route path="my-courses" element={<SMyCourses />} />
+          <Route path="*" element={<Placeholder title="Student Page" />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  )
+}
+
+
+
+
