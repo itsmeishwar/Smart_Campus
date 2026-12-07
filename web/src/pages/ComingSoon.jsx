@@ -30,13 +30,15 @@ export default function ComingSoonPage() {
 
   if (!moduleInfo) {
     return (
-      <div className="max-w-2xl mx-auto py-12 text-center">
-        <Lock className="w-16 h-16 mx-auto text-gray-300 mb-4" aria-hidden="true" />
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Module Not Found</h1>
-        <p className="text-gray-600 mb-6">The requested coming soon module does not exist for your role.</p>
+      <div className="mx-auto max-w-2xl py-12 text-center">
+        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100">
+          <Lock className="h-8 w-8 text-slate-400" aria-hidden="true" />
+        </div>
+        <h1 className="mb-2 text-2xl font-bold text-slate-900">Module Not Found</h1>
+        <p className="mb-6 text-slate-600">The requested coming soon module does not exist for your role.</p>
         <button
           onClick={handleBack}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-medium text-white transition-colors"
+          className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
           style={{ backgroundColor: themeColor }}
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -47,37 +49,37 @@ export default function ComingSoonPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto py-12">
+    <div className="mx-auto max-w-2xl py-6 sm:py-12">
       <div className="mb-6">
         <button
           onClick={handleBack}
-          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors mb-4"
+          className="mb-4 inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-slate-600 transition hover:bg-white hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
         >
           <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           <span className="font-medium">Back to Dashboard</span>
         </button>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border p-8" style={{ borderColor: `${themeColor}30` }}>
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${themeColor}20` }}>
-            <Lock className="w-6 h-6" style={{ color: themeColor }} aria-hidden="true" />
+      <div className="rounded-2xl border bg-white p-6 shadow-sm sm:p-8" style={{ borderColor: `${themeColor}30` }}>
+        <div className="mb-6 flex items-start gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: `${themeColor}18` }}>
+            <Lock className="h-6 w-6" style={{ color: themeColor }} aria-hidden="true" />
           </div>
           <div>
-            <span className="px-2 py-0.5 text-xs font-medium rounded bg-gray-100 text-gray-600 mb-1">{groupName}</span>
-            <h1 className="text-2xl font-bold text-gray-900">{moduleInfo.label}</h1>
+            <span className="mb-1 inline-flex rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-slate-500">{groupName}</span>
+            <h1 className="text-2xl font-bold text-slate-900">{moduleInfo.label}</h1>
           </div>
         </div>
 
-        <div className="mb-6 p-4 bg-gray-50 rounded-lg">
-          <p className="text-gray-700">{moduleInfo.description}</p>
+        <div className="mb-6 rounded-xl bg-slate-50 p-4">
+          <p className="leading-6 text-slate-700">{moduleInfo.description}</p>
         </div>
 
         <div className="flex items-center gap-3 mb-6">
-          <span className="px-3 py-1 text-sm font-medium rounded-full bg-amber-100 text-amber-800">Planned for v2</span>
+          <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-800">Planned for v2</span>
         </div>
 
-        <div className="text-sm text-gray-500">
+        <div className="text-sm leading-6 text-slate-500">
           <p>This feature is currently under development and will be available in a future release.</p>
           <p className="mt-2">Enable the corresponding feature flag in Institution Settings to unlock this module when ready.</p>
         </div>
@@ -85,7 +87,7 @@ export default function ComingSoonPage() {
         <div className="mt-8 pt-6 border-t" style={{ borderColor: themeColor }}>
           <button
             onClick={handleBack}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-white transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl px-6 py-3 font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
             style={{ backgroundColor: themeColor }}
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
