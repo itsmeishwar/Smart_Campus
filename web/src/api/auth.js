@@ -1,6 +1,5 @@
-import { USE_MOCK, client, delay } from './client'
+import { USE_MOCK, client } from './client'
 import * as mock from './mock/auth'
-import { mockConfig } from './mock/data'
 
 export async function login(username, password) {
   if (USE_MOCK) return mock.login(username, password)
@@ -18,4 +17,3 @@ export async function me() {
   return data
 }
 
-export { mockConfig }

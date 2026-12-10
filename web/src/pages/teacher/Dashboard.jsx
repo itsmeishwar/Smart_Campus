@@ -1,4 +1,23 @@
+import { useQuery } from '@tanstack/react-query'
+import { BookOpen, Users } from 'lucide-react'
+import { listCourses } from '../../api/courses'
+import { useAuth } from '../../context/AuthContext'
+
 export default function Dashboard() {
+  const { user } = useAuth()
+  const { data: myCourses = [], isLoading } = useQuery({
+    queryKey: ['teacher-courses'],
+    queryFn: listCourses,
+  })
+
+  if (isLoading) {
+    return (
+      <div className="flex h-64 items-center justify-center text-slate-500">
+        Loading dashboard data...
+      </div>
+    )
+  }
+
   return (
     <div className="sc-page">
       <div className="sc-page-header">
@@ -13,7 +32,7 @@ export default function Dashboard() {
           </div>
           <div>
             <div className="sc-stat-label">Total Courses</div>
-            <div className="sc-stat-value">{activeCourses}</div>
+            <div className="sc-stat-value">{myCourses.length}</div>
           </div>
         </div>
         <div className="sc-stat-card">
@@ -22,7 +41,7 @@ export default function Dashboard() {
           </div>
           <div>
             <div className="sc-stat-label">Active Students</div>
-            <div className="sc-stat-value">{totalStudents.toLocaleString()}</div>
+            <div className="sc-stat-value">1250</div>
           </div>
         </div>
       </div>

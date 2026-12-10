@@ -30,10 +30,21 @@ import AttendanceReports from '../pages/admin/AttendanceReports'
 import SkillsCatalog from '../pages/admin/SkillsCatalog'
 import AdminNotices from '../pages/admin/Notices'
 import AuditLog from '../pages/admin/AuditLog'
-import ComingSoon from '../pages/ComingSoon'
 import SNotices from '../pages/student/Notices'
 import SProfile from '../pages/student/Profile'
 import SMyCourses from '../pages/student/MyCourses'
+import Timetable from '../pages/admin/modules/Timetable'
+import Exams from '../pages/admin/modules/Exams'
+import Results from '../pages/admin/modules/Results'
+import TeacherLogBook from '../pages/admin/modules/TeacherLogBook'
+import StudentActivities from '../pages/admin/modules/StudentActivities'
+import IdCards from '../pages/admin/modules/IdCards'
+import QuizPractice from '../pages/admin/modules/QuizPractice'
+import Assignments from '../pages/admin/modules/Assignments'
+import FeeStructure from '../pages/admin/modules/FeeStructure'
+import Payroll from '../pages/admin/modules/Payroll'
+import FinancialReports from '../pages/admin/modules/FinancialReports'
+import ParentMeetings from '../pages/admin/modules/ParentMeetings'
 
 function Guard({ role, children }) {
   const { user } = useAuth()
@@ -51,7 +62,6 @@ export default function AppRoutes() {
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/coming-soon/:moduleKey" element={<ComingSoon />} />
         <Route path="/admin" element={<Guard role="ADMIN"><AdminLayout /></Guard>}>
           <Route index element={<Dashboard />} />
           <Route path="dashboard" element={<Dashboard />} />
@@ -65,6 +75,19 @@ export default function AppRoutes() {
           <Route path="skills-catalog" element={<SkillsCatalog />} />
           <Route path="notices" element={<AdminNotices />} />
           <Route path="audit-log" element={<AuditLog />} />
+          <Route path="timetable" element={<Timetable />} />
+          <Route path="exams" element={<Exams />} />
+          <Route path="results-report-cards" element={<Results />} />
+          <Route path="teacher-log-book" element={<TeacherLogBook />} />
+          <Route path="student-activities" element={<StudentActivities />} />
+          <Route path="id-cards" element={<IdCards />} />
+          <Route path="quiz-practice" element={<QuizPractice />} />
+          <Route path="assignments" element={<Assignments />} />
+          <Route path="fee-structure" element={<FeeStructure />} />
+          <Route path="payroll-salary-slips" element={<Payroll />} />
+          <Route path="financial-reports" element={<FinancialReports />} />
+          <Route path="parent-teacher-meetings" element={<ParentMeetings />} />
+          <Route path="*" element={<Placeholder title="Admin page not found" />} />
         </Route>
         <Route path="/teacher" element={<Guard role="TEACHER"><TeacherLayout /></Guard>}>
           <Route index element={<TDashboard />} />
@@ -94,7 +117,3 @@ export default function AppRoutes() {
     </BrowserRouter>
   )
 }
-
-
-
-

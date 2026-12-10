@@ -1,6 +1,6 @@
 import { delay } from '../client'
 import { loadDb } from './db'
-import { mockConfig, adminSidebar, adminComingSoon, teacherSidebar, teacherComingSoon, studentSidebar, studentComingSoon } from './data'
+import { adminSidebar, teacherSidebar, studentSidebar } from './data'
 
 export async function login(username, password) {
   await delay()
@@ -19,23 +19,19 @@ export async function getConfig() {
   const name = localStorage.getItem('mock_name') || 'User'
   
   let sidebar = adminSidebar
-  let comingSoon = adminComingSoon
   
   if (role === 'TEACHER') {
     sidebar = teacherSidebar
-    comingSoon = teacherComingSoon
   } else if (role === 'STUDENT') {
     sidebar = studentSidebar
-    comingSoon = studentComingSoon
   }
   
   return {
     user: { id: 1, name, role },
     institution: { name: 'Smart Campus Institute', type: 'College', themeColor: '#2563eb' },
     labels: { department: 'Department', program: 'Program', term: 'Semester', section: 'Section', course: 'Course' },
-    features: { attendance: true, library: true, notices: true, roadmap: true, quiz: false, exam: false, assignments: false, results: false, timetable: false, fees: false },
+    features: { attendance: true, library: true, notices: true, roadmap: true, quiz: true, exam: true, assignments: true, results: true, timetable: true, fees: true },
     sidebar,
-    comingSoon,
   }
 }
 export async function changePassword() { await delay(); return { success: true } }

@@ -1,4 +1,16 @@
+import { useQuery } from '@tanstack/react-query'
+import { BookOpen } from 'lucide-react'
+import { listCourses } from '../../api/courses'
+
 export default function MyCourses({ courses = [] }) {
+  const shouldFetchCourses = courses.length === 0
+  const { data: fetchedCourses = [] } = useQuery({
+    queryKey: ['teacher-courses'],
+    queryFn: listCourses,
+    enabled: shouldFetchCourses,
+  })
+  const displayedCourses = shouldFetchCourses ? fetchedCourses : courses
+
   return (
     <div className="sc-page">
       <div className="sc-page-header">
@@ -13,14 +25,14 @@ export default function MyCourses({ courses = [] }) {
           </div>
           <div>
             <div className="sc-stat-label">My Courses</div>
-            <div className="sc-stat-value">{courses.length}</div>
+            <div className="sc-stat-value">{displayedCourses.length}</div>
           </div>
         </div>
       </div>
 
       <div className="sc-section-title">Teaching Schedule</div>
       <div className="sc-card-grid">
-        {courses.map((course, index) => (
+        {displayedCourses.map((course, index) => (
           <div key={index} className="sc-card">
             <div className="sc-card-img" style={{ background: "#1e293b" }}>
               <h3 className="sc-card-title">{course.name}</h3>
