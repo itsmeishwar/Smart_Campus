@@ -17,10 +17,27 @@ import TLibrary from '../pages/teacher/Library'
 import TStudents from '../pages/teacher/Students'
 import TNotices from '../pages/teacher/Notices'
 import TPlaceholder from '../pages/teacher/Placeholder'
+import TTimetable from '../pages/teacher/modules/Timetable'
+import TLessonPlans from '../pages/teacher/modules/LessonPlans'
+import TLogBook from '../pages/teacher/modules/LogBook'
+import TExams from '../pages/teacher/modules/Exams'
+import TMarksEntry from '../pages/teacher/modules/MarksEntry'
+import TResults from '../pages/teacher/modules/Results'
+import TQuizAssignments from '../pages/teacher/modules/QuizAssignments'
+import TSalarySlip from '../pages/teacher/modules/SalarySlip'
+import TParentMeetings from '../pages/teacher/modules/ParentMeetings'
 import SDashboard from '../pages/student/Dashboard'
 import SAttendance from '../pages/student/Attendance'
 import SLibrary from '../pages/student/Library'
 import SRoadmap from '../pages/student/Roadmap'
+import STimetable from '../pages/student/modules/Timetable'
+import SExams from '../pages/student/modules/Exams'
+import SResults from '../pages/student/modules/Results'
+import SHallTickets from '../pages/student/modules/HallTickets'
+import SAssignments from '../pages/student/modules/Assignments'
+import SQuizPractice from '../pages/student/modules/QuizPractice'
+import SFeeBalance from '../pages/student/modules/FeeBalance'
+import SEventsCalendar from '../pages/student/modules/EventsCalendar'
 import InstitutionSettings from '../pages/admin/InstitutionSettings'
 import AcademicStructure from '../pages/admin/AcademicStructure'
 import AdminStudents from '../pages/admin/Students'
@@ -100,7 +117,16 @@ export default function AppRoutes() {
           <Route path="library" element={<TLibrary />} />
           <Route path="students" element={<TStudents />} />
           <Route path="notices" element={<TNotices />} />
-          <Route path="*" element={<TPlaceholder title="Teacher Page" />} />
+          <Route path="timetable" element={<TTimetable />} />
+          <Route path="lesson-plans" element={<TLessonPlans />} />
+          <Route path="log-book" element={<TLogBook />} />
+          <Route path="exams" element={<TExams />} />
+          <Route path="marks-entry" element={<TMarksEntry />} />
+          <Route path="results" element={<TResults />} />
+          <Route path="quiz-assignments" element={<TQuizAssignments />} />
+          <Route path="my-salary-slip" element={<TSalarySlip />} />
+          <Route path="parent-teacher-meetings" element={<TParentMeetings />} />
+          <Route path="*" element={<TPlaceholder title="Teacher page not found" />} />
         </Route>
         <Route path="/student" element={<Guard role="STUDENT"><StudentLayout /></Guard>}>
           <Route index element={<SDashboard />} />
@@ -111,7 +137,15 @@ export default function AppRoutes() {
           <Route path="notices" element={<SNotices />} />
           <Route path="profile" element={<SProfile />} />
           <Route path="my-courses" element={<SMyCourses />} />
-          <Route path="*" element={<Placeholder title="Student Page" />} />
+          <Route path="timetable" element={<STimetable />} />
+          <Route path="exams" element={<SExams />} />
+          <Route path="results" element={<SResults />} />
+          <Route path="hall-tickets" element={<SHallTickets />} />
+          <Route path="assignments" element={<SAssignments />} />
+          <Route path="quiz-practice" element={<SQuizPractice />} />
+          <Route path="fee-balance" element={<SFeeBalance />} />
+          <Route path="events-calendar" element={<SEventsCalendar />} />
+          <Route path="*" element={<Placeholder title="Student page not found" />} />
         </Route>
       </Routes>
     </BrowserRouter>
