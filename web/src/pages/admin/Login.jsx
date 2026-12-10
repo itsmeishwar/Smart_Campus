@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { BookOpen, CheckCircle2, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, User, Users } from 'lucide-react'
+import { BookOpen, CheckCircle2, Eye, EyeOff, Lock, ShieldCheck, User, Users } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import logo from '../../assets/logo.png'
 
 const demoAccounts = {
   ADMIN: { username: 'admin', password: 'admin123', label: 'Administrator', icon: ShieldCheck },
@@ -62,7 +63,7 @@ export default function Login() {
           <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
           <div className="relative">
             <div className="flex items-center gap-3">
-              <div className="grid h-12 w-12 place-items-center rounded-xl bg-blue-600 shadow-lg shadow-blue-950/30"><GraduationCap size={27} /></div>
+              <img src={logo} alt="Smart Campus Logo" className="h-12 w-auto drop-shadow-lg" style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))' }} />
               <div><p className="text-lg font-extrabold">Smart Campus</p><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">Institute portal</p></div>
             </div>
             <h1 className="mt-14 max-w-sm text-4xl font-extrabold leading-tight tracking-tight">One campus.<br /><span className="text-blue-400">Every connection.</span></h1>
@@ -74,7 +75,7 @@ export default function Login() {
         </div>
 
         <div className="p-6 sm:p-10 lg:p-12">
-          <div className="mb-8 lg:hidden"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-600 text-white"><GraduationCap size={24} /></div><div><p className="font-extrabold text-slate-900">Smart Campus</p><p className="text-xs text-slate-400">Institute portal</p></div></div></div>
+          <div className="mb-8 lg:hidden"><div className="flex items-center gap-3"><img src={logo} alt="Smart Campus Logo" className="h-11 w-auto" /><div><p className="font-extrabold text-slate-900">Smart Campus</p><p className="text-xs text-slate-400">Institute portal</p></div></div></div>
           <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600">Welcome back</p><h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">Sign in to your account</h2><p className="mt-2 text-sm text-slate-500">Choose your portal and enter your credentials.</p></div>
 
           <div className="mb-6 grid grid-cols-3 gap-2">

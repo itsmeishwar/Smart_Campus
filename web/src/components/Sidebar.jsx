@@ -5,6 +5,7 @@ import { useConfig } from '../context/ConfigContext'
 import { useAuth } from '../context/AuthContext'
 import { getIcon } from '../utils/icons'
 import { adminSidebar, teacherSidebar, studentSidebar } from '../api/mock/data'
+import logo from '../assets/logo.png'
 
 const DRAWER_ID = 'main-navigation'
 
@@ -47,7 +48,7 @@ export default function Sidebar({ isMobileOpen, onMobileClose }) {
         aria-label="Main navigation"
       >
         <div className="sidebar-brand">
-          <div className="sidebar-brand-mark" style={{ backgroundColor: themeColor }}>SC</div>
+          <img src={logo} alt="Smart Campus Logo" className="h-10 w-auto" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))' }} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-slate-900">{institutionName}</p>
             <p className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">Smart campus</p>
