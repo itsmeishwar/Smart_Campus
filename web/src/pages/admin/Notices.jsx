@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { listNotices, createNotice, updateNotice, deleteNotice } from '../../api/notices'
+import { programs as programsApi, courses as coursesApi } from '../../api/academic'
 import { Plus, Edit, Trash2, Search, Globe, BookOpen, Bell, GraduationCap } from 'lucide-react'
-import { mockNotices, mockPrograms, mockCourses } from '../../api/mock/data'
 
 export default function Notices() {
   const [search, setSearch] = useState('')
@@ -13,6 +13,8 @@ export default function Notices() {
   const [toast, setToast] = useState('')
 
   const { data: notices, isLoading } = useQuery({ queryKey: ['notices'], queryFn: listNotices })
+  const { data: programData = [] } = useQuery({ queryKey: ['programs'], queryFn: programsApi.list })
+  const { data: courseData = [] } = useQuery({ queryKey: ['courses'], queryFn: coursesApi.list })
 
   const qc = useQueryClient()
 
@@ -52,12 +54,12 @@ export default function Notices() {
   const getTargetLabel = (notice) => {
     if (notice.targetType === 'ALL') return { label: 'All Users', icon: Globe, color: 'text-blue-600 bg-blue-100' }
     if (notice.targetType === 'PROGRAM') {
-      const prog = mockPrograms.find(p => p.id === notice.targetId)
-      return { label: prog?.name || 'Program', icon: GraduationCap, color: 'text-indigo-600 bg-indigo-100' }
+      const prog = programData.find(p => p.id === notice.targetId)
+      return { label: prog?.name || notice.targetName || 'Program', icon: GraduationCap, color: 'text-indigo-600 bg-indigo-100' }
     }
     if (notice.targetType === 'COURSE') {
-      const course = mockCourses.find(c => c.id === notice.targetId)
-      return { label: course?.name || 'Course', icon: BookOpen, color: 'text-green-600 bg-green-100' }
+      const course = courseData.find(c => c.id === notice.targetId)
+      return { label: course?.name || notice.targetName || 'Course', icon: BookOpen, color: 'text-green-600 bg-green-100' }
     }
     return { label: notice.targetType, icon: Bell, color: 'text-slate-600 bg-slate-100' }
   }
@@ -195,7 +197,7 @@ export default function Notices() {
                   required
                 >
                   <option value="">Select Program</option>
-                  {mockPrograms.filter(p => p.active).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+                  {programData.filter(p => p.active).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </div>
             )}
@@ -209,7 +211,7 @@ export default function Notices() {
                   required
                 >
                   <option value="">Select Course</option>
-                  {mockCourses.filter(c => c.active).map(c => <option key={c.id} value={c.id}>{c.code} - {c.name}</option>)}
+                  {courseData.filter(c => c.active).map(c => <option key={c.id} value={c.id}>{c.code} - {c.name}</option>)}
                 </select>
               </div>
             )}

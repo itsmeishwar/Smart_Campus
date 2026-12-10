@@ -1,10 +1,24 @@
-import { createContext, useContext, useState } from 'react'
-import { login as apiLogin } from '../api/auth'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { login as apiLogin, me as apiMe } from '../api/auth'
 
 const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('user') || 'null'))
   const [token, setToken] = useState(() => localStorage.getItem('token'))
+
+  useEffect(() => {
+    if (!token) return undefined
+    let alive = true
+    apiMe()
+      .then(fresh => {
+        if (!alive || !fresh) return
+        setUser(fresh)
+        localStorage.setItem('user', JSON.stringify(fresh))
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [token])
+
   const login = async (u, p) => {
     const res = await apiLogin(u, p)
     localStorage.setItem('token', res.token)

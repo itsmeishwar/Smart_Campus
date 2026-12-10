@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import Login from '../pages/admin/Login'
+import VerifyIdCard from '../pages/VerifyIdCard'
 import AdminLayout from '../layouts/AdminLayout'
 import TeacherLayout from '../layouts/TeacherLayout'
 import StudentLayout from '../layouts/StudentLayout'
@@ -79,6 +80,7 @@ export default function AppRoutes() {
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/verify-id" element={<VerifyIdCard />} />
         <Route path="/admin" element={<Guard role="ADMIN"><AdminLayout /></Guard>}>
           <Route index element={<Dashboard />} />
           <Route path="dashboard" element={<Dashboard />} />

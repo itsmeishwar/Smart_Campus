@@ -1,19 +1,14 @@
-import { USE_MOCK, client, delay } from './client'
-import { mockDepartments, mockPrograms, mockTerms, mockSections, mockCourses } from './mock/data'
+import { client } from './client'
 
-let depts = [...mockDepartments]
-let programsData = [...mockPrograms]
-let termsData = [...mockTerms]
-let sectionsData = [...mockSections]
-let coursesData = [...mockCourses]
-
-const crud = (arr) => ({
-  list: async () => { if (USE_MOCK) { await delay(); return arr } const { data } = await client.get('/x'); return data },
-  create: async (p) => { if (USE_MOCK) { await delay(); const o = { id: Date.now(), ...p }; arr.push(o); return o } const { data } = await client.post('/x', p); return data },
+const crud = (resource) => ({
+  list: async () => { const { data } = await client.get(`/${resource}`); return data },
+  create: async (payload) => { const { data } = await client.post(`/${resource}`, payload); return data },
+  update: async (id, payload) => { const { data } = await client.put(`/${resource}/${id}`, payload); return data },
+  remove: async (id) => { const { data } = await client.delete(`/${resource}/${id}`); return data },
 })
 
-export const departments = crud(depts)
-export const programs = crud(programsData)
-export const terms = crud(termsData)
-export const sections = crud(sectionsData)
-export const courses = crud(coursesData)
+export const departments = crud('departments')
+export const programs = crud('programs')
+export const terms = crud('terms')
+export const sections = crud('sections')
+export const courses = crud('courses')

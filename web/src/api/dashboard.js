@@ -1,3 +1,11 @@
-import { USE_MOCK, client, delay } from './client'
-import { mockDashboard } from './mock/data'
-export async function getDashboard() { if (USE_MOCK) { await delay(); return mockDashboard } const { data } = await client.get('/dashboard'); return data }
+import { client } from './client'
+
+export async function getDashboard() {
+  const { data } = await client.get('/dashboard/stats')
+  return data
+}
+
+export async function listAudit() {
+  const { data } = await client.get('/dashboard/audit')
+  return data
+}

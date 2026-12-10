@@ -1,343 +1,289 @@
-import { useState } from 'react'
-import { Plus, UserCheck, Users, Edit, Trash2, Search } from 'lucide-react'
-import { mockStudents, mockCourses, mockTeachers, mockSections, mockCourseAssignments, mockEnrollments, mockPrograms, mockTerms, mockDepartments } from '../../api/mock/data'
+import { useMemo, useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Plus, UserCheck, Users, Edit, Trash2, Search, X } from 'lucide-react'
+import { PageHeader, SearchInput, StatGrid, StatusBadge, TableEmpty, InitialAvatar, inputClass } from './modules/_shared'
+import { departments as departmentsApi, programs as programsApi, terms as termsApi, sections as sectionsApi, courses as coursesApi } from '../../api/academic'
+import { listTeachers } from '../../api/teachers'
+import { listStudents } from '../../api/students'
+import { listAssignments, createAssignment, updateAssignment, deleteAssignment, listEnrollments, createEnrollment, deleteEnrollment } from '../../api/enrollment'
+
+const tabs = [
+  { id: 'teacher-assignment', label: 'Teacher Assignment', icon: UserCheck },
+  { id: 'student-enrollment', label: 'Student Enrollment', icon: Users },
+]
 
 export default function Enrollment() {
   const [activeTab, setActiveTab] = useState('teacher-assignment')
   const [search, setSearch] = useState('')
-  const [selectedCourse, setSelectedCourse] = useState('')
-  const [selectedSection, setSelectedSection] = useState('')
-  const [selectedTeacher, setSelectedTeacher] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editingAssignment, setEditingAssignment] = useState(null)
+  const [modal, setModal] = useState(null)
+  const [editing, setEditing] = useState(null)
+  const [assignForm, setAssignForm] = useState({ courseId: '', sectionId: '', teacherId: '' })
+  const [enrollForm, setEnrollForm] = useState({ courseId: '', studentIds: [] })
+  const qc = useQueryClient()
 
-  const tabs = [
-    { id: 'teacher-assignment', label: 'Teacher Assignment', icon: UserCheck },
-    { id: 'student-enrollment', label: 'Student Enrollment', icon: Users },
-  ]
+  const { data: assignments = [] } = useQuery({ queryKey: ['course-assignments'], queryFn: listAssignments })
+  const { data: enrollments = [] } = useQuery({ queryKey: ['enrollments'], queryFn: () => listEnrollments() })
+  const { data: courses = [] } = useQuery({ queryKey: ['courses'], queryFn: coursesApi.list })
+  const { data: sections = [] } = useQuery({ queryKey: ['sections'], queryFn: sectionsApi.list })
+  const { data: terms = [] } = useQuery({ queryKey: ['terms'], queryFn: termsApi.list })
+  const { data: programs = [] } = useQuery({ queryKey: ['programs'], queryFn: programsApi.list })
+  const { data: departments = [] } = useQuery({ queryKey: ['departments'], queryFn: departmentsApi.list })
+  const { data: teachers = [] } = useQuery({ queryKey: ['teachers'], queryFn: () => listTeachers() })
+  const { data: students = [] } = useQuery({ queryKey: ['students'], queryFn: () => listStudents() })
 
-  // Teacher Assignment Data
-  const teacherAssignments = mockCourseAssignments.map(ca => {
-    const course = mockCourses.find(c => c.id === ca.courseId)
-    const teacher = mockTeachers.find(t => t.id === ca.teacherId)
-    const section = mockSections.find(s => s.id === ca.sectionId)
-    const term = section ? mockTerms.find(t => t.id === section.termId) : null
-    const program = term ? mockPrograms.find(p => p.id === term.programId) : null
-    return {
-      ...ca,
-      courseName: course?.name || 'Unknown',
-      courseCode: course?.code || '',
-      teacherName: teacher?.name || 'Unknown',
-      sectionName: section?.name || 'Unknown',
-      programName: program?.name || 'Unknown',
-      termName: term?.name || 'Unknown',
-    }
+  const sectionOf = id => sections.find(s => s.id === id)
+  const termOf = id => terms.find(t => t.id === id)
+  const programOf = id => programs.find(p => p.id === id)
+  const deptOf = id => departments.find(d => d.id === id)
+  const teacherOf = id => teachers.find(t => t.id === id)
+  const studentOf = id => students.find(s => s.id === id)
+  const courseOf = id => courses.find(c => c.id === id)
+
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ['course-assignments'] })
+    qc.invalidateQueries({ queryKey: ['enrollments'] })
+    qc.invalidateQueries({ queryKey: ['my-courses'] })
+  }
+
+  const saveAssignment = useMutation({
+    mutationFn: () => {
+      const payload = {
+        courseId: Number(assignForm.courseId),
+        sectionId: assignForm.sectionId ? Number(assignForm.sectionId) : null,
+        teacherId: assignForm.teacherId ? Number(assignForm.teacherId) : null,
+      }
+      return editing ? updateAssignment(editing.id, payload) : createAssignment(payload)
+    },
+    onSuccess: () => { invalidate(); setModal(null) },
+  })
+  const removeAssignment = useMutation({ mutationFn: deleteAssignment, onSuccess: invalidate })
+  const saveEnrollment = useMutation({
+    mutationFn: () => createEnrollment({ courseId: Number(enrollForm.courseId), studentIds: enrollForm.studentIds.map(Number) }),
+    onSuccess: () => { invalidate(); setModal(null) },
+  })
+  const removeEnrollment = useMutation({
+    mutationFn: ({ studentId, courseId }) => deleteEnrollment(studentId, courseId),
+    onSuccess: invalidate,
   })
 
-  // Student Enrollment Data
-  const studentEnrollments = mockEnrollments.map(e => {
-    const student = mockStudents.find(s => s.id === e.studentId)
-    const course = mockCourses.find(c => c.id === e.courseId)
-    const section = mockSections.find(s => s.id === e.sectionId)
+  const assignmentRows = useMemo(() => assignments.map(a => {
+    const course = courseOf(a.courseId)
+    const section = sectionOf(a.sectionId)
+    const term = section ? termOf(section.termId) : null
+    const program = term ? programOf(term.programId) : null
+    const dept = program ? deptOf(program.departmentId) : null
+    const teacher = teacherOf(a.teacherId)
+    return {
+      ...a,
+      courseName: course?.name || a.course || 'Unknown',
+      courseCode: course?.code || '',
+      sectionName: section?.name || '—',
+      programName: program?.name || '—',
+      termName: term?.name || '—',
+      department: dept?.name || teacher?.department || '—',
+      teacherName: teacher?.name || a.teacher || 'Unassigned',
+      teacherCode: teacher ? `TCH-${String(teacher.id).padStart(4, '0')}` : '—',
+      designation: teacher?.designation || 'Faculty',
+    }
+  }), [assignments, courses, sections, terms, programs, departments, teachers])
+
+  const enrollmentRows = useMemo(() => enrollments.map(e => {
+    const student = studentOf(e.studentId)
+    const section = student ? sectionOf(student.sectionId) : null
+    const program = student ? programOf(student.programId) : null
+    const course = courseOf(e.courseId)
     return {
       ...e,
-      studentName: student?.name || 'Unknown',
+      studentName: student?.name || e.student || 'Unknown',
       studentAdmNo: student?.admNo || '',
-      courseName: course?.name || 'Unknown',
+      programName: program?.name || student?.program || '—',
+      sectionName: section?.name || student?.section || '—',
+      courseName: course?.name || e.course || 'Unknown',
       courseCode: course?.code || '',
-      sectionName: section?.name || 'Unknown',
     }
-  })
+  }), [enrollments, students, sections, programs, courses])
 
-  const filteredTeacherAssignments = teacherAssignments.filter(a =>
-    a.courseName.toLowerCase().includes(search.toLowerCase()) ||
-    a.teacherName.toLowerCase().includes(search.toLowerCase()) ||
-    a.courseCode.toLowerCase().includes(search.toLowerCase())
-  )
+  const q = search.toLowerCase()
+  const filteredAssignments = assignmentRows.filter(a => `${a.courseName} ${a.courseCode} ${a.teacherName} ${a.sectionName}`.toLowerCase().includes(q))
+  const filteredEnrollments = enrollmentRows.filter(e => `${e.studentName} ${e.studentAdmNo} ${e.courseName}`.toLowerCase().includes(q))
 
-  const filteredStudentEnrollments = studentEnrollments.filter(e =>
-    e.studentName.toLowerCase().includes(search.toLowerCase()) ||
-    e.studentAdmNo.toLowerCase().includes(search.toLowerCase()) ||
-    e.courseName.toLowerCase().includes(search.toLowerCase())
-  )
-
-  const handleAddTeacherAssignment = () => {
-    setEditingAssignment(null)
-    setSelectedCourse('')
-    setSelectedSection('')
-    setSelectedTeacher('')
-    setModalOpen(true)
+  const openAddAssignment = () => {
+    setEditing(null)
+    setAssignForm({ courseId: '', sectionId: '', teacherId: '' })
+    setModal('assignment')
+  }
+  const openEditAssignment = a => {
+    setEditing(a)
+    setAssignForm({ courseId: a.courseId, sectionId: a.sectionId || '', teacherId: a.teacherId || '' })
+    setModal('assignment')
+  }
+  const openEnroll = () => {
+    setEnrollForm({ courseId: '', studentIds: [] })
+    setModal('enrollment')
   }
 
-  const handleEditTeacherAssignment = (assignment) => {
-    setEditingAssignment(assignment)
-    setSelectedCourse(assignment.courseId)
-    setSelectedSection(assignment.sectionId)
-    setSelectedTeacher(assignment.teacherId)
-    setModalOpen(true)
-  }
-
-  const getSectionsForCourse = (courseId) => {
-    const course = mockCourses.find(c => c.id === courseId)
+  const sectionsForCourse = courseId => {
+    const course = courseOf(Number(courseId))
     if (!course) return []
-    return mockSections.filter(s => s.termId === course.termId)
+    return sections.filter(s => s.termId === course.termId)
   }
 
-  const getTeachersForDepartment = (courseId) => {
-    const course = mockCourses.find(c => c.id === courseId)
-    if (!course) return []
-    const term = mockTerms.find(t => t.id === course.termId)
-    const program = term ? mockPrograms.find(p => p.id === term.programId) : null
-    const department = program ? mockDepartments.find(d => d.id === program.departmentId) : null // wait, mockDepartments not imported
-    return mockTeachers.filter(t => t.active)
-  }
+  const toggleStudent = id => setEnrollForm(prev => ({
+    ...prev,
+    studentIds: prev.studentIds.includes(id) ? prev.studentIds.filter(x => x !== id) : [...prev.studentIds, id],
+  }))
 
   return (
     <div className="sc-page">
-      <div className="sc-page-header">
-        <div>
-          <h1 className="sc-page-title">Enrollment Management</h1>
-          <p className="sc-page-subtitle">Assign teachers to courses and enroll students in sections</p>
-        </div>
-      </div>
+      <PageHeader title="Enrollment Management" subtitle="Assign teachers to courses and enroll students in sections" icon={UserCheck} />
 
-      {/* Tabs */}
-      <div className="flex gap-2 mb-6">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition
-              ${activeTab === tab.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
-          >
-            <tab.icon size={16} />
-            {tab.label}
+      <StatGrid items={[
+        { label: 'Teacher Assignments', value: assignments.length, icon: UserCheck, tone: 'navy', note: 'Active course mappings' },
+        { label: 'Student Enrollments', value: enrollments.length, icon: Users, tone: 'blue', note: 'Across all courses' },
+        { label: 'Sections', value: sections.length, icon: Users, tone: 'green', note: 'Academic sections' },
+        { label: 'Courses', value: courses.length, icon: UserCheck, tone: 'purple', note: 'In catalog' },
+      ]} />
+
+      <div className="flex flex-wrap gap-2 mb-6">
+        {tabs.map(tab => (
+          <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition ${activeTab === tab.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+            <tab.icon size={16} /> {tab.label}
           </button>
         ))}
       </div>
 
-      {/* Search & Filter Bar */}
-      <div className="sc-filter-section mb-6">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="Search..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 text-sm border rounded-lg"
-            />
-          </div>
-          <div className="flex gap-2">
-            <select
-              value={selectedCourse}
-              onChange={(e) => setSelectedCourse(e.target.value)}
-              className="px-4 py-2 text-sm border rounded-lg bg-white min-w-[200px]"
-            >
-              <option value="">All Courses</option>
-              {mockCourses.map(c => (
-                <option key={c.id} value={c.id}>{c.code} - {c.name}</option>
-              ))}
-            </select>
-            <select
-              value={selectedSection}
-              onChange={(e) => setSelectedSection(e.target.value)}
-              className="px-4 py-2 text-sm border rounded-lg bg-white min-w-[150px]"
-            >
-              <option value="">All Sections</option>
-              {mockSections.map(s => (
-                <option key={s.id} value={s.id}>{s.name}</option>
-              ))}
-            </select>
-            <button
-              onClick={activeTab === 'teacher-assignment' ? handleAddTeacherAssignment : () => {}}
-              className="sc-btn sc-btn-primary sc-btn-sm"
-            >
-              <Plus size={16} /> {activeTab === 'teacher-assignment' ? 'Assign Teacher' : 'Enroll Students'}
-            </button>
-          </div>
+      <div className="sc-filter-section">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex-1"><SearchInput value={search} onChange={setSearch} placeholder="Search course, teacher, section..." /></div>
+          <button onClick={activeTab === 'teacher-assignment' ? openAddAssignment : openEnroll} className="sc-btn sc-btn-primary sc-btn-sm">
+            <Plus size={16} /> {activeTab === 'teacher-assignment' ? 'Assign Teacher' : 'Enroll Students'}
+          </button>
         </div>
       </div>
 
-      {/* Content */}
       {activeTab === 'teacher-assignment' && (
         <div className="sc-table-wrap">
-          <table className="sc-table">
-            <thead>
-              <tr>
-                <th>COURSE</th>
-                <th>SECTION</th>
-                <th>PROGRAM / TERM</th>
-                <th>ASSIGNED TEACHER</th>
-                <th>DEPARTMENT</th>
-                <th>ASSIGNED DATE</th>
-                <th>ACTIONS</th>
-              </tr>
-            </thead>
+          <table className="sc-table min-w-[1000px]">
+            <thead><tr><th>Course</th><th>Section</th><th>Program / Term</th><th>Assigned Teacher</th><th>Department</th><th>Actions</th></tr></thead>
             <tbody>
-              {filteredTeacherAssignments.map((a) => (
+              {filteredAssignments.map(a => (
                 <tr key={a.id}>
-                  <td>
-                    <div>
-                      <p className="font-semibold text-slate-900">{a.courseName}</p>
-                      <p className="text-xs text-slate-500 font-mono text-blue-600">{a.courseCode}</p>
-                    </div>
-                  </td>
+                  <td><p className="font-semibold text-slate-900">{a.courseName}</p><p className="mt-1 font-mono text-xs text-blue-600">{a.courseCode}</p></td>
                   <td className="font-medium text-slate-700">{a.sectionName}</td>
-                  <td>
-                    <p className="text-sm text-slate-700">{a.programName}</p>
-                    <p className="text-xs text-slate-500">{a.termName}</p>
-                  </td>
+                  <td><p className="text-sm text-slate-700">{a.programName}</p><p className="mt-1 text-xs text-slate-400">{a.termName}</p></td>
                   <td>
                     <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-indigo-600 font-medium text-sm">
-                        {a.teacherName?.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-medium text-slate-900">{a.teacherName}</p>
-                        <p className="text-xs text-slate-500">{mockTeachers.find(t => t.id === a.teacherId)?.designation}</p>
-                      </div>
+                      <InitialAvatar name={a.teacherName} />
+                      <div><p className="font-medium text-slate-900">{a.teacherName}</p><p className="mt-0.5 text-xs text-slate-400">{a.designation}</p></div>
                     </div>
                   </td>
-                  <td className="text-slate-600">{mockTeachers.find(t => t.id === a.teacherId)?.department}</td>
-                  <td className="text-sm text-slate-600">{a.assignedAt}</td>
+                  <td className="text-slate-600">{a.department}</td>
                   <td>
                     <div className="sc-actions">
-                      <button onClick={() => handleEditTeacherAssignment(a)} className="bg-blue-50 text-blue-600 hover:bg-blue-100"><Edit size={14} /></button>
-                      <button className="bg-red-50 text-red-600 hover:bg-red-100"><Trash2 size={14} /></button>
+                      <button onClick={() => openEditAssignment(a)} className="bg-blue-50 text-blue-600 hover:bg-blue-100" title="Edit"><Edit size={14} /></button>
+                      <button onClick={() => removeAssignment.mutate(a.id)} className="bg-red-50 text-red-600 hover:bg-red-100" title="Remove"><Trash2 size={14} /></button>
                     </div>
                   </td>
                 </tr>
               ))}
+              {!filteredAssignments.length && <TableEmpty colSpan={6} />}
             </tbody>
           </table>
-          {filteredTeacherAssignments.length === 0 && (
-            <div className="p-8 text-center text-slate-500">No teacher assignments found</div>
-          )}
         </div>
       )}
 
       {activeTab === 'student-enrollment' && (
         <div className="sc-table-wrap">
-          <table className="sc-table">
-            <thead>
-              <tr>
-                <th>STUDENT</th>
-                <th>ADM NO</th>
-                <th>PROGRAM / SECTION</th>
-                <th>COURSE</th>
-                <th>ENROLLED DATE</th>
-                <th>STATUS</th>
-                <th>ACTIONS</th>
-              </tr>
-            </thead>
+          <table className="sc-table min-w-[1000px]">
+            <thead><tr><th>Student</th><th>Adm No</th><th>Program / Section</th><th>Course</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
-              {filteredStudentEnrollments.map((e) => (
+              {filteredEnrollments.map(e => (
                 <tr key={e.id}>
-                  <td>
-                    <div>
-                      <p className="font-semibold text-slate-900">{e.studentName}</p>
-                    </div>
-                  </td>
-                  <td className="font-mono text-xs text-blue-600 font-semibold">{e.studentAdmNo}</td>
-                  <td>
-                    <p className="text-sm text-slate-700">{mockStudents.find(s => s.id === e.studentId)?.program}</p>
-                    <p className="text-xs text-slate-500">Section {e.sectionName}</p>
-                  </td>
-                  <td>
-                    <p className="font-medium text-slate-900">{e.courseName}</p>
-                    <p className="text-xs text-slate-500 font-mono text-blue-600">{e.courseCode}</p>
-                  </td>
-                  <td className="text-sm text-slate-600">{e.enrolledAt}</td>
-                  <td>
-                    <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${
-                      e.status === 'ENROLLED' ? 'bg-green-100 text-green-700' :
-                      e.status === 'DROPPED' ? 'bg-red-100 text-red-700' :
-                      'bg-slate-100 text-slate-500'
-                    }`}>
-                      {e.status}
-                    </span>
-                  </td>
+                  <td><p className="font-semibold text-slate-900">{e.studentName}</p></td>
+                  <td className="font-mono text-xs font-semibold text-blue-600">{e.studentAdmNo || '—'}</td>
+                  <td><p className="text-sm text-slate-700">{e.programName}</p><p className="mt-1 text-xs text-slate-400">{e.sectionName}</p></td>
+                  <td><p className="font-medium text-slate-900">{e.courseName}</p><p className="mt-1 font-mono text-xs text-blue-600">{e.courseCode}</p></td>
+                  <td><StatusBadge status="Enrolled" tone="green" /></td>
                   <td>
                     <div className="sc-actions">
-                      <button className="bg-slate-100 text-slate-600 hover:bg-slate-200"><Edit size={14} /></button>
-                      <button className="bg-red-50 text-red-600 hover:bg-red-100"><Trash2 size={14} /></button>
+                      <button onClick={() => removeEnrollment.mutate({ studentId: e.studentId, courseId: e.courseId })} className="bg-red-50 text-red-600 hover:bg-red-100" title="Remove enrollment"><Trash2 size={14} /></button>
                     </div>
                   </td>
                 </tr>
               ))}
+              {!filteredEnrollments.length && <TableEmpty colSpan={6} />}
             </tbody>
           </table>
-          {filteredStudentEnrollments.length === 0 && (
-            <div className="p-8 text-center text-slate-500">No student enrollments found</div>
-          )}
         </div>
       )}
 
-      {/* Add/Edit Teacher Assignment Modal */}
-      <div className={`fixed inset-0 z-50 flex items-center justify-center ${modalOpen ? 'block' : 'hidden'}`}>
-        <div className="fixed inset-0 bg-black/40" onClick={() => setModalOpen(false)} />
-        <div className="relative bg-white rounded-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto shadow-xl animate-slide-down">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-lg font-bold text-slate-900">{editingAssignment ? 'Edit Teacher Assignment' : 'Assign Teacher to Course'}</h2>
-            <button onClick={() => setModalOpen(false)} className="text-slate-400 hover:text-slate-600">×</button>
-          </div>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Course *</label>
-              <select
-                value={selectedCourse}
-                onChange={(e) => setSelectedCourse(e.target.value)}
-                className="w-full px-3 py-2 text-sm border rounded-lg bg-white"
-                required
-              >
-                <option value="">Select Course</option>
-                {mockCourses.map(c => (
-                  <option key={c.id} value={c.id}>{c.code} - {c.name}</option>
-                ))}
-              </select>
+      {modal === 'assignment' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="fixed inset-0 bg-black/40" onClick={() => setModal(null)} />
+          <div className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-slate-900">{editing ? 'Edit Teacher Assignment' : 'Assign Teacher to Course'}</h2>
+              <button onClick={() => setModal(null)} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Section *</label>
-              <select
-                value={selectedSection}
-                onChange={(e) => setSelectedSection(e.target.value)}
-                className="w-full px-3 py-2 text-sm border rounded-lg bg-white"
-                required
-              >
-                <option value="">Select Section</option>
-                {getSectionsForCourse(selectedCourse).map(s => (
-                  <option key={s.id} value={s.id}>{s.name}</option>
-                ))}
-              </select>
+            <div className="space-y-4">
+              <label className="block"><span className="mb-1.5 block text-xs font-bold text-slate-700">Course *</span>
+                <select value={assignForm.courseId} onChange={e => setAssignForm({ ...assignForm, courseId: e.target.value, sectionId: '' })} className={`${inputClass} sc-select`}>
+                  <option value="">Select course</option>
+                  {courses.map(c => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}
+                </select>
+              </label>
+              <label className="block"><span className="mb-1.5 block text-xs font-bold text-slate-700">Section</span>
+                <select value={assignForm.sectionId} onChange={e => setAssignForm({ ...assignForm, sectionId: e.target.value })} className={`${inputClass} sc-select`}>
+                  <option value="">Select section</option>
+                  {sectionsForCourse(assignForm.courseId).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </label>
+              <label className="block"><span className="mb-1.5 block text-xs font-bold text-slate-700">Teacher</span>
+                <select value={assignForm.teacherId} onChange={e => setAssignForm({ ...assignForm, teacherId: e.target.value })} className={`${inputClass} sc-select`}>
+                  <option value="">Select teacher</option>
+                  {teachers.filter(t => t.active).map(t => <option key={t.id} value={t.id}>{t.name} ({t.department || 'Faculty'})</option>)}
+                </select>
+              </label>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Teacher *</label>
-              <select
-                value={selectedTeacher}
-                onChange={(e) => setSelectedTeacher(e.target.value)}
-                className="w-full px-3 py-2 text-sm border rounded-lg bg-white"
-                required
-              >
-                <option value="">Select Teacher</option>
-                {mockTeachers.filter(t => t.active).map(t => (
-                  <option key={t.id} value={t.id}>{t.name} ({t.department})</option>
-                ))}
-              </select>
+            <div className="mt-6 flex gap-3">
+              <button onClick={() => setModal(null)} className="sc-btn sc-btn-outline flex-1">Cancel</button>
+              <button onClick={() => saveAssignment.mutate()} disabled={!assignForm.courseId || saveAssignment.isPending} className="sc-btn sc-btn-primary flex-1">{saveAssignment.isPending ? 'Saving…' : editing ? 'Update Assignment' : 'Create Assignment'}</button>
             </div>
-            <button
-              onClick={() => {
-                // Save logic here
-                setModalOpen(false)
-              }}
-              className="sc-btn sc-btn-primary w-full mt-4"
-            >
-              {editingAssignment ? 'Update Assignment' : 'Create Assignment'}
-            </button>
           </div>
         </div>
-      </div>
+      )}
+
+      {modal === 'enrollment' && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="fixed inset-0 bg-black/40" onClick={() => setModal(null)} />
+          <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-slate-900">Enroll Students</h2>
+              <button onClick={() => setModal(null)} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
+            </div>
+            <label className="mb-4 block"><span className="mb-1.5 block text-xs font-bold text-slate-700">Course *</span>
+              <select value={enrollForm.courseId} onChange={e => setEnrollForm({ ...enrollForm, courseId: e.target.value })} className={`${inputClass} sc-select`}>
+                <option value="">Select course</option>
+                {courses.map(c => <option key={c.id} value={c.id}>{c.code} — {c.name}</option>)}
+              </select>
+            </label>
+            <div className="mb-2 flex items-center justify-between"><span className="text-xs font-bold text-slate-700">Students</span><span className="text-xs text-slate-500">{enrollForm.studentIds.length} selected</span></div>
+            <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-slate-200">
+              {students.map(s => (
+                <label key={s.id} className="flex cursor-pointer items-center gap-3 border-b border-slate-100 px-3 py-2 text-sm last:border-0 hover:bg-slate-50">
+                  <input type="checkbox" checked={enrollForm.studentIds.includes(s.id)} onChange={() => toggleStudent(s.id)} />
+                  <span className="min-w-0 flex-1"><span className="block font-medium text-slate-800">{s.name}</span><span className="block text-xs text-slate-400">{s.admNo} • {s.program}</span></span>
+                </label>
+              ))}
+              {!students.length && <p className="p-4 text-center text-sm text-slate-500">No students found.</p>}
+            </div>
+            <div className="mt-5 flex gap-3">
+              <button onClick={() => setModal(null)} className="sc-btn sc-btn-outline flex-1">Cancel</button>
+              <button onClick={() => saveEnrollment.mutate()} disabled={!enrollForm.courseId || !enrollForm.studentIds.length || saveEnrollment.isPending} className="sc-btn sc-btn-primary flex-1">{saveEnrollment.isPending ? 'Enrolling…' : 'Enroll Students'}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

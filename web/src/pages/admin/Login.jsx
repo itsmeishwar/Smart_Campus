@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { BookOpen, CheckCircle2, Eye, EyeOff, Lock, ShieldCheck, User, Users } from 'lucide-react'
+import { BookOpen, CheckCircle2, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, User, Users } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import logo from '../../assets/logo.png'
 

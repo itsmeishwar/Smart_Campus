@@ -1,2 +1,13 @@
-import { USE_MOCK, client, delay } from './client'
-export async function listCourses() { if (USE_MOCK) { await delay(); return [{ id: 1, name: 'Programming', code: 'CS101', active: true }] } const { data } = await client.get('/courses'); return data }
+import { client } from './client'
+import { courses } from './academic'
+
+export const listCourses = courses.list
+export const createCourse = courses.create
+export const updateCourse = courses.update
+export const deleteCourse = courses.remove
+export { courses }
+
+export async function listMyCourses() {
+  const { data } = await client.get('/me/courses')
+  return data
+}

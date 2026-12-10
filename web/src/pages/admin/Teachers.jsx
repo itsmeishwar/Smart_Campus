@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Edit, KeyRound, Plus, Power, Search, Users, UserCheck, UserX, Building2 } from 'lucide-react'
 import { listTeachers, createTeacher, updateTeacher, toggleTeacher, resetPassword } from '../../api/teachers'
-import { mockCourseAssignments } from '../../api/mock/data'
 import { DataTable, Modal, FormField, EmptyState, Toast } from '../../components'
 
 const emptyForm = { name: '', email: '', phone: '', department: '', designation: '' }
@@ -89,7 +88,7 @@ export default function Teachers() {
     { key: 'designation', label: 'Designation', render: teacher => teacher.designation || 'Faculty' },
     {
       key: 'courses', label: 'Assigned courses', render: teacher => {
-        const count = mockCourseAssignments.filter(assignment => assignment.teacherId === teacher.id).length
+        const count = teacher.courseCount || 0
         return <span className="font-semibold text-slate-800">{count} course{count === 1 ? '' : 's'}</span>
       },
     },

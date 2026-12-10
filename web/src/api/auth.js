@@ -13,7 +13,7 @@ export async function changePassword(payload) {
 }
 export async function me() {
   if (USE_MOCK) return mock.me()
-  const { data } = await client.get('/me')
+  const { data } = await client.get('/auth/me')
   return data
 }
 

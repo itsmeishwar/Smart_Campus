@@ -25,7 +25,8 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useConfig } from '../context/ConfigContext'
-import { mockNotices } from '../api/mock/data'
+import { useQuery } from '@tanstack/react-query'
+import { listNotices } from '../api/notices'
 
 const quickActions = {
   ADMIN: [
@@ -74,7 +75,8 @@ export default function Topbar({ onMenuClick, mobileOpen }) {
   const searchResults = query.trim()
     ? navigationItems.filter(item => item.label.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 6)
     : []
-  const notifications = mockNotices.slice(0, 4)
+  const { data: noticeData = [] } = useQuery({ queryKey: ['notices'], queryFn: listNotices })
+  const notifications = noticeData.slice(0, 4)
   const unreadCount = notifications.filter(item => !readNotifications.includes(item.id)).length
 
   useEffect(() => {

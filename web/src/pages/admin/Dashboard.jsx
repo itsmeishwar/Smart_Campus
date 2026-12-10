@@ -15,22 +15,8 @@ export default function Dashboard() {
     </div>
   )
 
-  const attendanceByCourse = [
-    { course: 'Programming', present: 85, absent: 15 },
-    { course: 'Database', present: 78, absent: 22 },
-    { course: 'Data Structures', present: 92, absent: 8 },
-    { course: 'Operating Systems', present: 65, absent: 35 },
-    { course: 'Networks', present: 88, absent: 12 },
-  ]
-
-  const recentActivity = [
-    { id: 1, action: 'New student enrolled', entity: 'Aarav Shrestha', time: '2 hours ago', type: 'student' },
-    { id: 2, action: 'Attendance session started', entity: 'CS101 - Section A', time: '3 hours ago', type: 'attendance' },
-    { id: 3, action: 'Resource uploaded', entity: 'Introduction to Programming', time: '5 hours ago', type: 'library' },
-    { id: 4, action: 'Teacher added', entity: 'Dr. Prakash Adhikari', time: '1 day ago', type: 'teacher' },
-    { id: 5, action: 'Notice published', entity: 'Final Examination Schedule', time: '1 day ago', type: 'notice' },
-    { id: 6, action: 'Course assignment updated', entity: 'CS201 - Data Structures', time: '2 days ago', type: 'enrollment' },
-  ]
+  const attendanceByCourse = data.attendanceByCourse || []
+  const recentActivity = data.recentActivity || []
 
   return (
     <div className="sc-page">
@@ -111,7 +97,7 @@ export default function Dashboard() {
           </div>
           <div>
             <div className="sc-stat-label">Library Resources</div>
-            <div className="sc-stat-value">124</div>
+            <div className="sc-stat-value">{data.libraryResources ?? 0}</div>
           </div>
         </div>
         <div className="sc-stat-card">
@@ -120,7 +106,7 @@ export default function Dashboard() {
           </div>
           <div>
             <div className="sc-stat-label">Pending Approvals</div>
-            <div className="sc-stat-value">7</div>
+            <div className="sc-stat-value">{data.pendingApprovals ?? 0}</div>
           </div>
         </div>
       </div>
@@ -133,7 +119,7 @@ export default function Dashboard() {
             <h2 className="text-lg font-bold text-slate-800">Attendance Trends (7 Days)</h2>
             <div className="flex items-center gap-2 text-sm text-slate-500">
               <TrendingUp size={14} className="text-green-600" />
-              <span>+2.3% vs last week</span>
+              <span>Live from campus data</span>
             </div>
           </div>
           <div className="h-[300px] w-full">
@@ -210,6 +196,7 @@ export default function Dashboard() {
                 </div>
               </div>
             ))}
+            {!data.lowAttendance.length && <p className="py-8 text-center text-sm text-slate-500">All students are above the 75% attendance threshold.</p>}
           </div>
         </div>
 
@@ -236,6 +223,7 @@ export default function Dashboard() {
                   <span className="text-xs text-slate-400 whitespace-nowrap">{a.time}</span>
                 </div>
               ))}
+              {!recentActivity.length && <p className="py-4 text-center text-sm text-slate-500">No recent activity.</p>}
             </div>
           </div>
 
