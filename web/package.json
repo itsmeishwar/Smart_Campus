@@ -4,10 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "clean:vite": "node scripts/clean-vite.mjs",
+    "dev": "node scripts/clean-vite.mjs dev && vite",
+    "build": "node scripts/clean-vite.mjs build && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "node scripts/clean-vite.mjs preview && vite preview"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

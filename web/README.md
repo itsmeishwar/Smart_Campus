@@ -45,7 +45,14 @@ Vite reads environment variables at startup. Restart the dev server after changi
 
 ## Scripts
 
-- `npm run dev` — start the Vite development server
+- `npm run dev` — start the Vite development server (first stops any previous Vite dev server for this project, see Troubleshooting)
 - `npm run build` — create an optimized build in `dist/`
 - `npm run preview` — preview the production build locally
 - `npm run lint` — run Oxlint
+- `npm run clean:vite` — stop a leftover Vite process and clear its lock (`node_modules/.vite/lock`)
+
+## Troubleshooting
+
+**`Found another Vite dev process for this project ... (PID ...)` / `vite:command-lock` error on startup**
+
+Vite 8 refuses to start a second dev server for the same project while one is already running (or its lock record was left behind by a server that was closed abruptly). The `dev`, `preview`, and `build` scripts above run `scripts/clean-vite.mjs` first, which stops the previous Vite process recorded for this project and removes the stale lock, then starts normally — so just re-running `npm run dev` works. To clear a stuck lock manually: `npm run clean:vite`. If a port is still reported in use, stop the old server with Ctrl+C in its terminal, or close that terminal window.

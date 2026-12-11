@@ -9,6 +9,16 @@ Smart Campus is a campus-management project with a web dashboard for administrat
 - `mobile/` — Reserved for a future mobile application.
 - `docs/assets/` — Project screenshots and other visual documentation assets.
 
+## Run everything (recommended on Windows)
+
+The web app uses the real API by default (`web/.env.local` sets `VITE_USE_MOCK=false`), so both services must be running — starting only the frontend makes login fail. From the project root, this starts whichever service is not already running, each in its own window:
+
+```powershell
+.\start-all.ps1
+```
+
+Then open http://localhost:5173. MySQL (e.g. XAMPP) must be running for the backend. Stop a service with Ctrl+C in its window.
+
 ## Run the web dashboard
 
 Requirements: Node.js 20.19+ or 22.12+ and npm. From the project root:
@@ -19,7 +29,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`). Mock mode is enabled by default, and its demo data is stored in the browser. The mock login accepts:
+Open the local URL printed by Vite (normally `http://localhost:5173`). The dev script automatically stops any previous Vite server left running for this project and clears its Vite 8 lock record, so re-running `npm run dev` after an abrupt terminal close is safe. Mock mode is enabled by default, and its demo data is stored in the browser. The mock login accepts:
 
 | Role | Username | Password |
 | --- | --- | --- |
