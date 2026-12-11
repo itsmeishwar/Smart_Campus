@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { BookOpen, CheckCircle2, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, User, Users } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import { API_URL } from '../../api/client'
 import logo from '../../assets/logo.png'
 
 const demoAccounts = {
@@ -50,13 +49,9 @@ export default function Login() {
       queryClient.invalidateQueries()
       navigate(response.user.role === 'TEACHER' ? '/teacher' : response.user.role === 'STUDENT' ? '/student' : '/admin')
     } catch (e) {
-      if (e?.response?.status === 401) {
-        setError('Invalid username or password. Try one of the demo accounts below.')
-      } else if (!e?.response) {
-        setError(`Cannot connect to the backend server at ${API_URL}. Start it first — run .\\start-all.ps1 from the project root (or start the backend in backend/), then try again. Your username/password were not checked.`)
-      } else {
-        setError(`Login failed (server error ${e.response.status}). Please try again in a moment.`)
-      }
+      setError(e?.message === 'Invalid credentials'
+        ? 'Invalid username or password. Try one of the demo accounts below.'
+        : 'Sign-in failed. Please try again.')
     } finally {
       setSubmitting(false)
     }

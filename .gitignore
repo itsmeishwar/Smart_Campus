@@ -1,5 +1,7 @@
 node_modules/
-.env
+.env*
+!.env.example
+!.env.*.example
 dist/
 **/.venv/
 **/venv/
@@ -8,3 +10,24 @@ dist/
 *.log
 **/.pytest_cache/
 *.db
+
+# Local databases, exports, backups, and generated analysis output
+*-dump.sql
+*-backup.sql
+*.sql.gz
+*.dump
+*.bak
+*.backup
+graphify-out/
+
+# Local uploads and private files (store production uploads outside the repo)
+backend/uploads/
+backend/private/
+uploads/
+private/
+
+# Local editor and agent configuration
+/.opencode/
+/.vscode/settings.json
+/start-all.ps1
+docs
