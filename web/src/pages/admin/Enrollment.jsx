@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, UserCheck, Users, Edit, Trash2, Search, X } from 'lucide-react'
-import { PageHeader, SearchInput, StatGrid, StatusBadge, TableEmpty, InitialAvatar, inputClass } from './modules/_shared'
+import { PageHeader, RowActions, SearchInput, StatGrid, StatusBadge, TableEmpty, InitialAvatar, TabBar, inputClass } from './modules/_shared'
 import { departments as departmentsApi, programs as programsApi, terms as termsApi, sections as sectionsApi, courses as coursesApi } from '../../api/academic'
 import { listTeachers } from '../../api/teachers'
 import { listStudents } from '../../api/students'
@@ -144,13 +144,7 @@ export default function Enrollment() {
         { label: 'Courses', value: courses.length, icon: UserCheck, tone: 'purple', note: 'In catalog' },
       ]} />
 
-      <div className="flex flex-wrap gap-2 mb-6">
-        {tabs.map(tab => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition ${activeTab === tab.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-            <tab.icon size={16} /> {tab.label}
-          </button>
-        ))}
-      </div>
+      <TabBar tabs={tabs} value={activeTab} onChange={setActiveTab} />
 
       <div className="sc-filter-section">
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -179,10 +173,10 @@ export default function Enrollment() {
                   </td>
                   <td className="text-slate-600">{a.department}</td>
                   <td>
-                    <div className="sc-actions">
-                      <button onClick={() => openEditAssignment(a)} className="bg-blue-50 text-blue-600 hover:bg-blue-100" title="Edit"><Edit size={14} /></button>
-                      <button onClick={() => removeAssignment.mutate(a.id)} className="bg-red-50 text-red-600 hover:bg-red-100" title="Remove"><Trash2 size={14} /></button>
-                    </div>
+                    <RowActions actions={[
+                      { icon: Edit, label: 'Edit assignment', tone: 'edit', onClick: () => openEditAssignment(a) },
+                      { icon: Trash2, label: 'Remove assignment', tone: 'danger', onClick: () => removeAssignment.mutate(a.id) },
+                    ]} />
                   </td>
                 </tr>
               ))}
@@ -205,9 +199,9 @@ export default function Enrollment() {
                   <td><p className="font-medium text-slate-900">{e.courseName}</p><p className="mt-1 font-mono text-xs text-blue-600">{e.courseCode}</p></td>
                   <td><StatusBadge status="Enrolled" tone="green" /></td>
                   <td>
-                    <div className="sc-actions">
-                      <button onClick={() => removeEnrollment.mutate({ studentId: e.studentId, courseId: e.courseId })} className="bg-red-50 text-red-600 hover:bg-red-100" title="Remove enrollment"><Trash2 size={14} /></button>
-                    </div>
+                    <RowActions actions={[
+                      { icon: Trash2, label: 'Remove enrollment', tone: 'danger', onClick: () => removeEnrollment.mutate({ studentId: e.studentId, courseId: e.courseId }) },
+                    ]} />
                   </td>
                 </tr>
               ))}

@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Search, Download, Clock, User, Database, Edit, Trash2, Plus, Shield, Bell, FileText, BookOpen } from 'lucide-react'
 import { listAudit } from '../../api/dashboard'
+import { downloadCsv } from '../../utils/export'
+import { Toast, useToast } from '../../components'
 
 export default function AuditLog() {
   const [search, setSearch] = useState('')
@@ -9,6 +11,7 @@ export default function AuditLog() {
   const [selectedEntity, setSelectedEntity] = useState('')
   const [dateRange, setDateRange] = useState({ from: '', to: '' })
   const { data: logs = [], isLoading } = useQuery({ queryKey: ['audit-log'], queryFn: listAudit })
+  const { message: toast, notify } = useToast()
 
   const actions = [...new Set(logs.map(log => log.action))]
   const entities = [...new Set(logs.map(log => log.entity))]
@@ -42,11 +45,9 @@ export default function AuditLog() {
   }), [logs, search, selectedAction, selectedEntity, dateRange])
 
   const exportCsv = () => {
-    const rows = [['Date', 'User', 'Action', 'Entity', 'Entity ID', 'Details']]
-    filteredLogs.forEach(l => rows.push([l.createdAt, l.userName, l.action, l.entity, l.entityId, l.details]))
-    const csv = rows.map(r => r.map(v => `"${v ?? ''}"`).join(',')).join('\n')
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-    const a = document.createElement('a'); a.href = url; a.download = 'audit-log.csv'; a.click(); URL.revokeObjectURL(url)
+    const rows = filteredLogs.map(l => [l.createdAt, l.userName, l.action, l.entity, l.entityId, l.details])
+    downloadCsv('audit-log.csv', ['Date', 'User', 'Action', 'Entity', 'Entity ID', 'Details'], rows)
+    notify(`Exported ${rows.length} audit entries`)
   }
 
   return (
@@ -117,6 +118,7 @@ export default function AuditLog() {
           {!isLoading && !filteredLogs.length && <div className="p-8 text-center text-slate-500">No audit logs found matching criteria</div>}
         </div>
       </div>
+      <Toast message={toast} />
     </div>
   )
 }

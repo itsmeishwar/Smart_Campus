@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { listNotices, createNotice, updateNotice, deleteNotice } from '../../api/notices'
 import { programs as programsApi, courses as coursesApi } from '../../api/academic'
 import { Plus, Edit, Trash2, Search, Globe, BookOpen, Bell, GraduationCap } from 'lucide-react'
+import { Toast, useToast } from '../../components'
 
 export default function Notices() {
   const [search, setSearch] = useState('')
@@ -10,7 +11,7 @@ export default function Notices() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editingNotice, setEditingNotice] = useState(null)
   const [formData, setFormData] = useState({ title: '', body: '', targetType: 'ALL', targetId: '', expiresAt: '' })
-  const [toast, setToast] = useState('')
+  const { message: toast, notify } = useToast()
 
   const { data: notices, isLoading } = useQuery({ queryKey: ['notices'], queryFn: listNotices })
   const { data: programData = [] } = useQuery({ queryKey: ['programs'], queryFn: programsApi.list })
@@ -20,12 +21,12 @@ export default function Notices() {
 
   const saveNotice = useMutation({
     mutationFn: (data) => editingNotice ? updateNotice(editingNotice.id, data) : createNotice(data),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['notices'] }); setModalOpen(false); setToast('Notice saved successfully') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['notices'] }); setModalOpen(false); notify('Notice saved successfully') },
   })
 
   const deleteNoticeMut = useMutation({
     mutationFn: deleteNotice,
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['notices'] }); setToast('Notice deleted') },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['notices'] }); notify('Notice deleted') },
   })
 
   const handleAdd = () => {
@@ -234,11 +235,7 @@ export default function Notices() {
         </div>
       </div>
 
-      {toast && (
-        <div className="fixed bottom-4 right-4 bg-green-600 text-white px-4 py-2 rounded-lg shadow-lg animate-slide-in-right">
-          {toast}
-        </div>
-      )}
+      <Toast message={toast} />
     </div>
   )
 }

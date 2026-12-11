@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Eye, Edit, Trash2, Search, Filter, UserCheck, UserX, Users } from 'lucide-react'
 import { listStudents, createStudent, updateStudent, deleteStudent } from '../../api/students'
 import { programs as programsApi, sections as sectionsApi } from '../../api/academic'
-import { DataTable, Modal, FormField, EmptyState, Toast, ConfirmDialog } from '../../components'
+import { DataTable, Modal, FormField, EmptyState, Toast, ConfirmDialog, useToast, RowActions } from '../../components'
 
 const blankForm = {
   name: '', admNo: '', rollNo: '', email: '', phone: '', parentPhone: '',
@@ -19,10 +19,10 @@ export default function Students() {
   const [selected, setSelected] = useState(null)
   const [form, setForm] = useState(blankForm)
   const [deleteTarget, setDeleteTarget] = useState(null)
-  const [toast, setToast] = useState('')
+  const { message: toast, notify } = useToast()
   const qc = useQueryClient()
 
-  const { data = [], isLoading } = useQuery({ queryKey: ['students'], queryFn: () => listStudents() })
+  const { data: data = [], isLoading } = useQuery({ queryKey: ['students'], queryFn: () => listStudents() })
   const { data: programList = [] } = useQuery({ queryKey: ['programs'], queryFn: programsApi.list })
   const { data: sectionList = [] } = useQuery({ queryKey: ['sections'], queryFn: sectionsApi.list })
 
@@ -31,9 +31,9 @@ export default function Students() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['students'] })
       setModal(null)
-      setToast(modal === 'edit' ? 'Student profile updated' : 'Student added successfully')
+      notify(modal === 'edit' ? 'Student profile updated' : 'Student added successfully')
     },
-    onError: (error) => setToast(error?.response?.data?.detail?.message || 'Could not save student'),
+    onError: (error) => notify(error?.response?.data?.detail?.message || 'Could not save student'),
   })
 
   const remove = useMutation({
@@ -41,15 +41,9 @@ export default function Students() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['students'] })
       setDeleteTarget(null)
-      setToast('Student deactivated')
+      notify('Student deactivated')
     },
   })
-
-  useEffect(() => {
-    if (!toast) return undefined
-    const timeout = setTimeout(() => setToast(''), 2800)
-    return () => clearTimeout(timeout)
-  }, [toast])
 
   const programs = useMemo(() => [...new Set(data.map(s => s.program).filter(Boolean))], [data])
   const filtered = data.filter(s => {
@@ -72,7 +66,7 @@ export default function Students() {
       email: student.email || '', phone: student.phone || '', parentPhone: student.parentPhone || '',
       programId: student.programId || '', sectionId: student.sectionId || '',
       dob: student.dob || '', blood: student.blood || '', address: student.address || '',
-      gender: student.gender || 'Male', password: '', active: !!student.active,
+      gender: student.gender || 'Male', password: '', active: student.active !== false,
     })
     setModal('edit')
   }
@@ -90,16 +84,16 @@ export default function Students() {
   const columns = [
     {
       key: 'admNo', label: 'ADM #', render: s => (
-        <span className="font-mono text-[11px] font-semibold text-blue-600">{s.admNo || s.idNo}</span>
+        <span className="font-mono text-[11px] font-semibold text-[var(--sc-accent)]">{s.admNo || s.idNo}</span>
       ),
     },
     {
       key: 'name', label: 'Student', render: s => (
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-xs font-bold text-blue-700">{(s.name || '?').charAt(0)}</div>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--sc-accent-soft)] text-xs font-bold text-[var(--sc-accent)]">{(s.name || '?').charAt(0)}</div>
           <div>
-            <p className="font-semibold text-slate-900">{s.name}</p>
-            <p className="mt-0.5 text-[10px] text-slate-400">Roll {s.rollNo || '—'}</p>
+            <p className="font-semibold text-[var(--sc-text-strong)]">{s.name}</p>
+            <p className="mt-0.5 text-[10px] text-[var(--sc-text-faint)]">{s.rollNo || '—'}</p>
           </div>
         </div>
       ),
@@ -107,15 +101,15 @@ export default function Students() {
     { key: 'program', label: 'Program', render: s => <span className="sc-badge sc-badge-info">{s.program || '—'}</span> },
     { key: 'section', label: 'Section', render: s => <span className="text-sm text-slate-700">{s.section || '—'}</span> },
     { key: 'email', label: 'Contact', render: s => (<div><p className="text-xs text-slate-700">{s.email || '—'}</p><p className="mt-1 text-[11px] text-slate-400">{s.phone || '—'}</p></div>) },
-    { key: 'attendance', label: 'Attendance', render: s => <span className={`font-semibold ${s.attendance >= 75 ? 'text-emerald-600' : 'text-amber-600'}`}>{s.attendance}%</span> },
+    { key: 'attendance', label: 'Attendance', render: s => <span className={`font-semibold ${s.attendance >= 75 ? 'text-[var(--sc-success)]' : 'text-[var(--sc-warning)]'}`}>{s.attendance}%</span> },
     { key: 'active', label: 'Status', render: s => <span className={`sc-badge ${s.active ? 'sc-badge-success' : 'sc-badge-neutral'}`}>{s.active ? 'Active' : 'Inactive'}</span> },
     {
       key: 'actions', label: 'Actions', render: s => (
-        <div className="sc-actions">
-          <button type="button" onClick={() => { setSelected(s); setModal('view') }} className="bg-slate-100 text-slate-600 hover:bg-slate-200" title="View profile"><Eye size={14} /></button>
-          <button type="button" onClick={() => openEdit(s)} className="bg-blue-50 text-blue-600 hover:bg-blue-100" title="Edit student"><Edit size={14} /></button>
-          <button type="button" onClick={() => setDeleteTarget(s)} className="bg-red-50 text-red-600 hover:bg-red-100" title="Deactivate student"><Trash2 size={14} /></button>
-        </div>
+        <RowActions actions={[
+          { icon: Eye, label: 'View profile', tone: 'view', onClick: () => { setSelected(s); setModal('view') } },
+          { icon: Edit, label: 'Edit student', tone: 'edit', onClick: () => openEdit(s) },
+          { icon: Trash2, label: 'Deactivate student', tone: 'danger', onClick: () => setDeleteTarget(s) },
+        ]} />
       ),
     },
   ]

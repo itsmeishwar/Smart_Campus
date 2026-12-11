@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { BadgeCheck, GraduationCap, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { verifyCard } from '../api/idcards'
+import BrandLogo from '../components/BrandLogo'
 
 function Field({ label, value }) {
   return (
@@ -23,17 +24,11 @@ export default function VerifyIdCard() {
   })
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200 p-4">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.16)]">
-        <div className="bg-slate-800 px-6 py-5 text-white">
-          <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-lg bg-blue-600">
-              <GraduationCap size={22} />
-            </div>
-            <div>
-              <p className="text-sm font-bold tracking-wide">SMART CAMPUS</p>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-slate-300">ID Card Verification</p>
-            </div>
+    <div className="flex min-h-screen items-center justify-center bg-[var(--sc-bg)] p-4">
+      <div className="w-full max-w-md overflow-hidden rounded-xl border border-[var(--sc-border)] bg-[var(--sc-card)]">
+        <div className="border-b border-[var(--sc-border)] bg-[var(--sc-card-subtle)] px-6 py-5">
+          <div className="flex items-center justify-between gap-3">
+            <BrandLogo size="sm" name="PEAK IIT" subtitle="ID card verification" />
           </div>
         </div>
 
@@ -69,7 +64,7 @@ export default function VerifyIdCard() {
 
             <div className="px-6 py-5">
               <div className="flex items-center gap-4">
-                <div className="grid h-16 w-16 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 text-xl font-bold text-blue-700 ring-4 ring-blue-50">
+                <div className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-[var(--sc-accent-soft)] text-xl font-bold text-[var(--sc-accent)] ring-2 ring-[var(--sc-border)]">
                   {data.student.name?.split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || '?'}
                 </div>
                 <div className="min-w-0">

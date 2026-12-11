@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download, Search, AlertTriangle, TrendingDown, Users, UserCheck, BookOpen } from 'lucide-react'
-import { listStudents, getAttendanceSummary } from '../../api/students'
+import { listStudents } from '../../api/students'
 import { listSessions } from '../../api/attendance'
 import { courses as coursesApi, programs as programsApi, terms as termsApi, sections as sectionsApi } from '../../api/academic'
 import { client } from '../../api/client'
+import { downloadCsv } from '../../utils/export'
+import { Toast, useToast } from '../../components'
+import { TabBar } from './modules/_shared'
 
 const tone = pct => pct >= 75 ? 'bg-green-100 text-green-700' : pct >= 60 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'
 const statusOf = pct => pct >= 75 ? 'GOOD' : pct >= 60 ? 'WARNING' : 'CRITICAL'
@@ -15,6 +18,7 @@ export default function AttendanceReports() {
   const [selectedProgram, setSelectedProgram] = useState('')
   const [selectedCourse, setSelectedCourse] = useState('')
   const [selectedSection, setSelectedSection] = useState('')
+  const { message: toast, notify } = useToast()
 
   const { data: students = [] } = useQuery({ queryKey: ['students'], queryFn: () => listStudents() })
   const { data: sessions = [] } = useQuery({ queryKey: ['attendance-sessions'], queryFn: listSessions })
@@ -95,11 +99,14 @@ export default function AttendanceReports() {
   const sectionName = s => s.section || sections.find(x => x.id === s.sectionId)?.name || '—'
 
   const exportCsv = () => {
-    const rows = [['Name', 'Adm No', 'Program', 'Section', 'Sessions', 'Present', 'Attendance %', 'Status']]
-    studentAttendance.forEach(s => rows.push([s.name, s.admNo, programName(s), sectionName(s), s.totalSessions, s.present, s.percentage, s.status]))
-    const csv = rows.map(r => r.map(v => `"${v ?? ''}"`).join(',')).join('\n')
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-    const a = document.createElement('a'); a.href = url; a.download = 'attendance-report.csv'; a.click(); URL.revokeObjectURL(url)
+    const rows = studentAttendance.map(s => [s.name, s.admNo, programName(s), sectionName(s), s.totalSessions, s.present, s.percentage, s.status])
+    downloadCsv('attendance-report.csv', ['Name', 'Adm No', 'Program', 'Section', 'Sessions', 'Present', 'Attendance %', 'Status'], rows)
+    notify(`Exported ${rows.length} rows to CSV`)
+  }
+
+  const exportPdf = () => {
+    notify('Opening print dialog for the attendance report')
+    window.print()
   }
 
   return (
@@ -111,7 +118,7 @@ export default function AttendanceReports() {
         </div>
         <div className="flex gap-2">
           <button onClick={exportCsv} className="sc-btn sc-btn-outline sc-btn-sm"><Download size={16} /> Export CSV</button>
-          <button onClick={() => window.print()} className="sc-btn sc-btn-outline sc-btn-sm"><Download size={16} /> Export PDF</button>
+          <button onClick={exportPdf} className="sc-btn sc-btn-outline sc-btn-sm"><Download size={16} /> Export PDF</button>
         </div>
       </div>
 
@@ -145,18 +152,17 @@ export default function AttendanceReports() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1 mb-4">
-        {[
+      <TabBar
+        className="mb-4"
+        value={viewMode}
+        onChange={setViewMode}
+        tabs={[
           { id: 'overview', label: 'Overview', icon: Users },
           { id: 'students', label: 'Student Details', icon: UserCheck },
           { id: 'courses', label: 'Course-wise', icon: BookOpen },
           { id: 'flags', label: 'Flags & Alerts', icon: AlertTriangle },
-        ].map(tab => (
-          <button key={tab.id} onClick={() => setViewMode(tab.id)} className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition ${viewMode === tab.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-            <tab.icon size={14} /> {tab.label}
-          </button>
-        ))}
-      </div>
+        ]}
+      />
 
       {viewMode === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -168,7 +174,7 @@ export default function AttendanceReports() {
                   <div key={i} className="bg-slate-50 rounded-lg p-4">
                     <div className="text-sm font-medium text-slate-500">{d.label}</div>
                     <div className="text-2xl font-bold text-blue-600 mt-1">{d.value}%</div>
-                    <div className="h-24 bg-gradient-to-t from-blue-100 to-transparent rounded mt-2" style={{ height: `${Math.max(d.value, 2)}%` }} />
+                    <div className="h-24 rounded-t bg-[var(--sc-accent-soft)] mt-2" style={{ height: `${Math.max(d.value, 2)}%` }} />
                   </div>
                 ))}
               </div>
@@ -285,6 +291,7 @@ export default function AttendanceReports() {
           </div>
         </div>
       )}
+      <Toast message={toast} />
     </div>
   )
 }

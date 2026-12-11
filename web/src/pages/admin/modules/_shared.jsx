@@ -1,4 +1,8 @@
 import { Inbox, Search } from 'lucide-react'
+import { Link } from 'react-router-dom'
+
+// Reuse the global toast state hook so pages don't re-implement timers.
+export { useToast } from '../../../components'
 
 export const inputClass = 'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100'
 
@@ -114,6 +118,57 @@ export function TableEmpty({ colSpan, title, message }) {
         <EmptyState title={title} message={message} />
       </td>
     </tr>
+  )
+}
+
+/** Header button that *navigates* somewhere — used for real cross-page actions. */
+export function RouteButton({ to, icon: Icon, children, variant = 'outline' }) {
+  return (
+    <Link to={to} className={`sc-btn sc-btn-${variant} sc-btn-sm`}>
+      {Icon && <Icon size={15} />} {children}
+    </Link>
+  )
+}
+
+// The row-action buttons live in the shared components barrel; re-exported so module
+// pages import everything from one place.
+export { RowActions } from '../../../components'
+
+/** Segmented tab bar shared by Academic Structure, Enrollment, Skills, Attendance, etc. */
+export function TabBar({ tabs, value, onChange, className = '' }) {
+  return (
+    <div className={`sc-tabbar ${className}`} role="tablist">
+      {tabs.map(({ id, label, icon: Icon }) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={value === id}
+          onClick={() => onChange(id)}
+          className={`sc-tab ${value === id ? 'is-active' : ''}`}
+        >
+          {Icon && <Icon size={14} />} {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Small pill chips used for day / status quick filters. */
+export function ChipGroup({ items, value, onChange, getLabel }) {
+  return (
+    <div className="flex gap-2 overflow-x-auto pb-1">
+      {items.map((item) => (
+        <button
+          key={item}
+          type="button"
+          onClick={() => onChange(item)}
+          className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${value === item ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+        >
+          {getLabel ? getLabel(item) : item}
+        </button>
+      ))}
+    </div>
   )
 }
 

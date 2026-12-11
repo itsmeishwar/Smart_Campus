@@ -15,9 +15,11 @@ import {
   Maximize2,
   Menu,
   Minimize2,
+  Moon,
   Plus,
   Search,
   Settings,
+  Sun,
   Upload,
   User,
   UserPlus,
@@ -25,6 +27,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useConfig } from '../context/ConfigContext'
+import { useTheme } from '../context/ThemeContext'
 import { useQuery } from '@tanstack/react-query'
 import { listNotices } from '../api/notices'
 
@@ -52,6 +55,7 @@ const quickActions = {
 export default function Topbar({ onMenuClick, mobileOpen }) {
   const { user, logout } = useAuth()
   const config = useConfig()
+  const { mode, toggleMode } = useTheme()
   const navigate = useNavigate()
   const location = useLocation()
   const rootRef = useRef(null)
@@ -143,6 +147,7 @@ export default function Topbar({ onMenuClick, mobileOpen }) {
     <header ref={rootRef} className="app-topbar">
       <div className="topbar-left">
         <button
+          type="button"
           onClick={onMenuClick}
           className="topbar-icon-button topbar-mobile-menu"
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
@@ -204,6 +209,10 @@ export default function Topbar({ onMenuClick, mobileOpen }) {
             </div>
           )}
         </div>
+
+        <button className="topbar-icon-button hidden md:inline-flex" onClick={toggleMode} aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={mode === 'dark' ? 'Light mode' : 'Dark mode'}>
+          {mode === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
 
         <button className="topbar-icon-button hidden md:inline-flex" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}>
           {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}

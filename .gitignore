@@ -20,6 +20,7 @@ dist/
 *.backup
 graphify-out/
 
+
 # Local uploads and private files (store production uploads outside the repo)
 backend/uploads/
 backend/private/
@@ -31,3 +32,8 @@ private/
 /.vscode/settings.json
 /start-all.ps1
 docs
+
+# Project setup and planning documents
+/MYSQL_BACKEND_SETUP.md
+/prd.md
+/PROJECT_DOCUMENTATION.md

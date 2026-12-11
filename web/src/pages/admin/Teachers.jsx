@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Edit, KeyRound, Plus, Power, Search, Users, UserCheck, UserX, Building2 } from 'lucide-react'
 import { listTeachers, createTeacher, updateTeacher, toggleTeacher, resetPassword } from '../../api/teachers'
-import { DataTable, Modal, FormField, EmptyState, Toast } from '../../components'
+import { DataTable, Modal, FormField, EmptyState, Toast, useToast, RowActions } from '../../components'
 
 const emptyForm = { name: '', email: '', phone: '', department: '', designation: '' }
 
@@ -13,7 +13,7 @@ export default function Teachers() {
   const [modal, setModal] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm)
-  const [toast, setToast] = useState('')
+  const { message: toast, notify } = useToast()
   const qc = useQueryClient()
   const { data = [], isLoading } = useQuery({ queryKey: ['teachers', search], queryFn: () => listTeachers(search) })
 
@@ -22,23 +22,17 @@ export default function Teachers() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['teachers'] })
       setModal(false)
-      setToast(editing ? 'Teacher updated successfully' : 'Teacher added successfully')
+      notify(editing ? 'Teacher updated successfully' : 'Teacher added successfully')
     },
   })
   const toggle = useMutation({
     mutationFn: toggleTeacher,
     onSuccess: teacher => {
       qc.invalidateQueries({ queryKey: ['teachers'] })
-      setToast(`${teacher.name} is now ${teacher.active ? 'active' : 'inactive'}`)
+      notify(`${teacher.name} is now ${teacher.active ? 'active' : 'inactive'}`)
     },
   })
-  const reset = useMutation({ mutationFn: resetPassword, onSuccess: () => setToast('Password reset link sent') })
-
-  useEffect(() => {
-    if (!toast) return undefined
-    const timeout = setTimeout(() => setToast(''), 2800)
-    return () => clearTimeout(timeout)
-  }, [toast])
+  const reset = useMutation({ mutationFn: resetPassword, onSuccess: () => notify('Password reset link sent') })
 
   const departments = useMemo(() => [...new Set(data.map(teacher => teacher.department).filter(Boolean))], [data])
   const filteredTeachers = data.filter(teacher => {
@@ -99,11 +93,11 @@ export default function Teachers() {
     },
     {
       key: 'actions', label: 'Actions', render: teacher => (
-        <div className="sc-actions">
-          <button type="button" onClick={() => openEdit(teacher)} className="bg-blue-50 text-blue-600 hover:bg-blue-100" title="Edit teacher"><Edit size={14} /></button>
-          <button type="button" onClick={() => reset.mutate(teacher.id)} className="bg-amber-50 text-amber-600 hover:bg-amber-100" title="Reset password"><KeyRound size={14} /></button>
-          <button type="button" onClick={() => toggle.mutate(teacher.id)} className={teacher.active ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100'} title={teacher.active ? 'Deactivate' : 'Activate'}><Power size={14} /></button>
-        </div>
+        <RowActions actions={[
+          { icon: Edit, label: 'Edit teacher', tone: 'edit', onClick: () => openEdit(teacher) },
+          { icon: KeyRound, label: 'Reset password', tone: 'warning', onClick: () => reset.mutate(teacher.id) },
+          { icon: Power, label: teacher.active ? 'Deactivate' : 'Activate', tone: teacher.active ? 'danger' : 'success', onClick: () => toggle.mutate(teacher.id) },
+        ]} />
       ),
     },
   ]

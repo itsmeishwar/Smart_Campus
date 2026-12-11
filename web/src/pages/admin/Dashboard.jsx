@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { getDashboard } from '../../api/dashboard'
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, BarChart, Bar } from 'recharts'
-import { StatCard } from '../../components'
+import { useTheme } from '../../context/ThemeContext'
 import { Users, BookOpen, GraduationCap, Calendar, TrendingUp, AlertTriangle, Bell, UserCheck, Book } from 'lucide-react'
 
 export default function Dashboard() {
   const { data, isLoading } = useQuery({ queryKey: ['dashboard'], queryFn: getDashboard })
+  const { colors } = useTheme()
 
   if (isLoading) return (
     <div className="sc-page">
@@ -17,6 +19,8 @@ export default function Dashboard() {
 
   const attendanceByCourse = data.attendanceByCourse || []
   const recentActivity = data.recentActivity || []
+  const notices = data.recentNotices || []
+  const lowAttendance = data.lowAttendance || []
 
   return (
     <div className="sc-page">
@@ -25,121 +29,56 @@ export default function Dashboard() {
           <h1 className="sc-page-title">Admin Dashboard</h1>
           <p className="sc-page-subtitle">Real-time campus metrics, analytics, and overview</p>
         </div>
-        <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg border text-sm font-medium text-slate-600">
-          <Calendar size={16} />
+        <div className="flex items-center gap-2 rounded-lg border border-[var(--sc-border)] bg-[var(--sc-card)] px-4 py-2 text-sm font-medium text-[var(--sc-text-muted)]">
+          <Calendar size={15} />
           {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
         </div>
       </div>
 
-      {/* Stat Cards */}
+      {/* Stat cards — each links to the module it summarises */}
       <div className="sc-stat-grid">
-        <div className="sc-stat-card">
-          <div className="sc-stat-icon bg-blue-600 text-white">
-            <GraduationCap size={24} />
-          </div>
-          <div>
-            <div className="sc-stat-label">Total Students</div>
-            <div className="sc-stat-value">{data.totalStudents.toLocaleString()}</div>
-          </div>
-        </div>
-        <div className="sc-stat-card">
-          <div className="sc-stat-icon bg-indigo-600 text-white">
-            <Users size={24} />
-          </div>
-          <div>
-            <div className="sc-stat-label">Total Teachers</div>
-            <div className="sc-stat-value">{data.totalTeachers}</div>
-          </div>
-        </div>
-        <div className="sc-stat-card">
-          <div className="sc-stat-icon bg-emerald-600 text-white">
-            <BookOpen size={24} />
-          </div>
-          <div>
-            <div className="sc-stat-label">Active Courses</div>
-            <div className="sc-stat-value">{data.activeCourses}</div>
-          </div>
-        </div>
-        <div className="sc-stat-card">
-          <div className="sc-stat-icon bg-green-500 text-white">
-            <UserCheck size={24} />
-          </div>
-          <div>
-            <div className="sc-stat-label">Today's Attendance</div>
-            <div className="sc-stat-value">{data.todayAttendance}%</div>
-          </div>
-        </div>
+        <DashboardStat to="/admin/students" icon={GraduationCap} label="Total Students" value={data.totalStudents.toLocaleString()} />
+        <DashboardStat to="/admin/teachers" icon={Users} label="Total Teachers" value={data.totalTeachers} />
+        <DashboardStat to="/admin/academic-structure" icon={BookOpen} label="Active Courses" value={data.activeCourses} />
+        <DashboardStat to="/admin/attendance-reports" icon={UserCheck} label="Today's Attendance" value={`${data.todayAttendance}%`} />
       </div>
 
-      {/* Quick Stats Row */}
       <div className="sc-stat-grid">
-        <div className="sc-stat-card">
-          <div className="sc-stat-icon bg-purple-600 text-white">
-            <TrendingUp size={24} />
-          </div>
-          <div>
-            <div className="sc-stat-label">Low Attendance Alerts</div>
-            <div className="sc-stat-value text-red-600">{data.lowAttendance.length}</div>
-          </div>
-        </div>
-        <div className="sc-stat-card">
-          <div className="sc-stat-icon bg-amber-500 text-white">
-            <Bell size={24} />
-          </div>
-          <div>
-            <div className="sc-stat-label">Active Notices</div>
-            <div className="sc-stat-value">{data.recentNotices.length}</div>
-          </div>
-        </div>
-        <div className="sc-stat-card">
-          <div className="sc-stat-icon bg-teal-600 text-white">
-            <Book size={24} />
-          </div>
-          <div>
-            <div className="sc-stat-label">Library Resources</div>
-            <div className="sc-stat-value">{data.libraryResources ?? 0}</div>
-          </div>
-        </div>
-        <div className="sc-stat-card">
-          <div className="sc-stat-icon bg-pink-600 text-white">
-            <AlertTriangle size={24} />
-          </div>
-          <div>
-            <div className="sc-stat-label">Pending Approvals</div>
-            <div className="sc-stat-value">{data.pendingApprovals ?? 0}</div>
-          </div>
-        </div>
+        <DashboardStat to="/admin/attendance-reports" icon={TrendingUp} label="Low Attendance Alerts" value={lowAttendance.length} valueClass="text-[var(--sc-danger)]" />
+        <DashboardStat to="/admin/notices" icon={Bell} label="Active Notices" value={notices.length} />
+        <DashboardStat to="/admin/library" icon={Book} label="Library Resources" value={data.libraryResources ?? 0} />
+        <DashboardStat to="/admin/id-cards" icon={AlertTriangle} label="Pending Approvals" value={data.pendingApprovals ?? 0} />
       </div>
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* Attendance Trend */}
-        <div className="bg-white rounded-xl border p-6 shadow-sm">
+        <div className="rounded-[10px] border border-[var(--sc-border)] bg-[var(--sc-card)] p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-slate-800">Attendance Trends (7 Days)</h2>
-            <div className="flex items-center gap-2 text-sm text-slate-500">
-              <TrendingUp size={14} className="text-green-600" />
+            <h2 className="text-base font-bold text-[var(--sc-text-strong)]">Attendance Trends (7 Days)</h2>
+            <div className="flex items-center gap-2 text-xs text-[var(--sc-text-muted)]">
+              <TrendingUp size={14} className="text-[var(--sc-success)]" />
               <span>Live from campus data</span>
             </div>
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data.trend}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} dy={10} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} domain={[0, 100]} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={colors.border} />
+                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: colors.textMuted }} dy={10} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: colors.textMuted }} domain={[0, 100]} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                  cursor={{ stroke: '#94a3b8', strokeWidth: 1 }}
+                  contentStyle={{ backgroundColor: colors.card, borderRadius: '8px', border: `1px solid ${colors.border}`, fontSize: 12, color: colors.text }}
+                  cursor={{ stroke: colors.borderStrong, strokeWidth: 1 }}
                   formatter={(value) => [`${value}%`, 'Attendance']}
                 />
                 <Line
                   type="monotone"
                   dataKey="value"
-                  stroke="#2563eb"
-                  strokeWidth={3}
-                  dot={{ r: 4, fill: '#2563eb', strokeWidth: 2, stroke: '#fff' }}
-                  activeDot={{ r: 6, strokeWidth: 0 }}
+                  stroke={colors.accent}
+                  strokeWidth={2.5}
+                  dot={{ r: 3.5, fill: colors.accent, strokeWidth: 0 }}
+                  activeDot={{ r: 5, strokeWidth: 0, fill: colors.accent }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -147,20 +86,20 @@ export default function Dashboard() {
         </div>
 
         {/* Attendance by Course */}
-        <div className="bg-white rounded-xl border p-6 shadow-sm">
-          <h2 className="text-lg font-bold text-slate-800 mb-4">Attendance by Course (Today)</h2>
+        <div className="rounded-[10px] border border-[var(--sc-border)] bg-[var(--sc-card)] p-6">
+          <h2 className="mb-4 text-base font-bold text-[var(--sc-text-strong)]">Attendance by Course (Today)</h2>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={attendanceByCourse}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="course" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#64748b' }} domain={[0, 100]} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={colors.border} />
+                <XAxis dataKey="course" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: colors.textMuted }} domain={[0, 100]} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#fff', borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  contentStyle={{ backgroundColor: colors.card, borderRadius: '8px', border: `1px solid ${colors.border}`, fontSize: 12, color: colors.text }}
                   formatter={(value) => [`${value}%`, 'Present']}
                 />
-                <Bar dataKey="present" fill="#2563eb" radius={[4, 4, 0, 0]} name="Present" />
-                <Bar dataKey="absent" fill="#f1f5f9" radius={[4, 4, 0, 0]} name="Absent" />
+                <Bar dataKey="present" fill={colors.accent} radius={[3, 3, 0, 0]} maxBarSize={28} name="Present" />
+                <Bar dataKey="absent" fill={colors.borderStrong} radius={[3, 3, 0, 0]} maxBarSize={28} name="Absent" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -170,75 +109,81 @@ export default function Dashboard() {
       {/* Bottom Row - Low Attendance & Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Low Attendance Warning */}
-        <div className="lg:col-span-2 bg-white rounded-xl border p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
-              <AlertTriangle size={20} className="text-red-500" />
+        <div className="lg:col-span-2 rounded-[10px] border border-[var(--sc-border)] bg-[var(--sc-card)] p-6">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-base font-bold text-[var(--sc-text-strong)]">
+              <AlertTriangle size={18} className="text-[var(--sc-danger)]" />
               Low Attendance Warning
             </h2>
-            <span className="text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded">{data.lowAttendance.length} students below 75%</span>
+            <Link to="/admin/attendance-reports" className="rounded border border-[var(--sc-danger-border)] bg-[var(--sc-danger-bg)] px-2.5 py-1 text-xs font-bold text-[var(--sc-danger)]">{lowAttendance.length} students below 75%</Link>
           </div>
-          <div className="space-y-3">
-            {data.lowAttendance.map((s) => (
-              <div key={s.id} className="flex items-center justify-between p-3 hover:bg-slate-50 rounded-lg transition border border-slate-100">
+          <div className="space-y-2">
+            {lowAttendance.map((s) => (
+              <div key={s.id} className="flex items-center justify-between rounded-lg border border-[var(--sc-border)] p-3 transition hover:bg-[var(--sc-card-subtle)]">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600 font-bold text-sm">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--sc-danger-bg)] text-sm font-bold text-[var(--sc-danger)]">
                     {s.name.charAt(0)}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900 truncate max-w-[200px]">{s.name}</p>
-                    <p className="text-xs text-slate-500">{s.admNo} • {s.program} {s.section}</p>
+                    <p className="max-w-[200px] truncate text-sm font-semibold text-[var(--sc-text-strong)]">{s.name}</p>
+                    <p className="text-xs text-[var(--sc-text-muted)]">{s.admNo} • {s.program} {s.section}</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-lg font-bold text-red-600">{s.attendance}%</span>
-                  <p className="text-xs text-slate-500">{s.status}</p>
+                  <span className="text-base font-bold text-[var(--sc-danger)]">{s.attendance}%</span>
+                  <p className="text-xs text-[var(--sc-text-muted)]">{s.status}</p>
                 </div>
               </div>
             ))}
-            {!data.lowAttendance.length && <p className="py-8 text-center text-sm text-slate-500">All students are above the 75% attendance threshold.</p>}
+            {!lowAttendance.length && <p className="py-8 text-center text-sm text-[var(--sc-text-muted)]">All students are above the 75% attendance threshold.</p>}
           </div>
         </div>
 
         {/* Recent Activity & Notices */}
         <div className="space-y-6">
           {/* Recent Activity */}
-          <div className="bg-white rounded-xl border p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-800 mb-4">Recent Activity</h2>
-            <div className="space-y-4">
+          <div className="rounded-[10px] border border-[var(--sc-border)] bg-[var(--sc-card)] p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-base font-bold text-[var(--sc-text-strong)]">Recent Activity</h2>
+              <Link to="/admin/audit-log" className="text-xs font-bold text-[var(--sc-accent)]">View audit log</Link>
+            </div>
+            <div className="space-y-2">
               {recentActivity.map((a) => (
-                <div key={a.id} className="flex items-start gap-3 p-3 hover:bg-slate-50 rounded-lg transition">
-                  <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${a.type === 'student' ? 'bg-blue-100 text-blue-600' : a.type === 'attendance' ? 'bg-green-100 text-green-600' : a.type === 'library' ? 'bg-purple-100 text-purple-600' : a.type === 'teacher' ? 'bg-indigo-100 text-indigo-600' : a.type === 'notice' ? 'bg-amber-100 text-amber-600' : 'bg-emerald-100 text-emerald-600'}`}>
-                    {a.type === 'student' && <UserCheck size={16} />}
-                    {a.type === 'attendance' && <BookOpen size={16} />}
-                    {a.type === 'library' && <Book size={16} />}
-                    {a.type === 'teacher' && <Users size={16} />}
-                    {a.type === 'notice' && <Bell size={16} />}
-                    {a.type === 'enrollment' && <GraduationCap size={16} />}
+                <div key={a.id} className="flex items-start gap-3 rounded-lg p-2.5 transition hover:bg-[var(--sc-card-subtle)]">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--sc-accent-soft)] text-[var(--sc-accent)]">
+                    {a.type === 'student' && <UserCheck size={15} />}
+                    {a.type === 'attendance' && <BookOpen size={15} />}
+                    {a.type === 'library' && <Book size={15} />}
+                    {a.type === 'teacher' && <Users size={15} />}
+                    {a.type === 'notice' && <Bell size={15} />}
+                    {a.type === 'enrollment' && <GraduationCap size={15} />}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-slate-900">{a.action}</p>
-                    <p className="text-xs text-slate-500 truncate">{a.entity}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-[var(--sc-text-strong)]">{a.action}</p>
+                    <p className="truncate text-xs text-[var(--sc-text-muted)]">{a.entity}</p>
                   </div>
-                  <span className="text-xs text-slate-400 whitespace-nowrap">{a.time}</span>
+                  <span className="whitespace-nowrap text-xs text-[var(--sc-text-faint)]">{a.time}</span>
                 </div>
               ))}
-              {!recentActivity.length && <p className="py-4 text-center text-sm text-slate-500">No recent activity.</p>}
+              {!recentActivity.length && <p className="py-4 text-center text-sm text-[var(--sc-text-muted)]">No recent activity.</p>}
             </div>
           </div>
 
           {/* Recent Notices */}
-          <div className="bg-white rounded-xl border p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-              <Bell size={20} />
-              Recent Notices
-            </h2>
-            <div className="space-y-4">
-              {data.recentNotices.map((n) => (
-                <div key={n.id} className="border-l-2 border-blue-500 pl-3 p-2 hover:bg-slate-50 rounded-r-lg transition">
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">{n.date}</p>
-                  <p className="text-sm font-bold text-slate-800">{n.title}</p>
-                  <p className="text-xs text-slate-600 line-clamp-2 mt-1">{n.body}</p>
+          <div className="rounded-[10px] border border-[var(--sc-border)] bg-[var(--sc-card)] p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-base font-bold text-[var(--sc-text-strong)]">
+                <Bell size={18} />
+                Recent Notices
+              </h2>
+              <Link to="/admin/notices" className="text-xs font-bold text-[var(--sc-accent)]">Manage</Link>
+            </div>
+            <div className="space-y-3">
+              {notices.map((n) => (
+                <div key={n.id} className="border-l-2 border-[var(--sc-accent)] pl-3">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--sc-text-faint)]">{n.date}</p>
+                  <p className="text-sm font-bold text-[var(--sc-text-strong)]">{n.title}</p>
+                  <p className="mt-1 line-clamp-2 text-xs text-[var(--sc-text-muted)]">{n.body}</p>
                 </div>
               ))}
             </div>
@@ -246,5 +191,17 @@ export default function Dashboard() {
         </div>
       </div>
     </div>
+  )
+}
+
+function DashboardStat({ to, icon: Icon, label, value, valueClass = '' }) {
+  return (
+    <Link to={to} className="sc-stat-card transition hover:border-[var(--sc-border-strong)]">
+      <div className="sc-stat-icon"><Icon size={20} /></div>
+      <div>
+        <div className="sc-stat-label">{label}</div>
+        <div className={`sc-stat-value ${valueClass}`}>{value}</div>
+      </div>
+    </Link>
   )
 }

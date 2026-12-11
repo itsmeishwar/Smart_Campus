@@ -4,10 +4,12 @@ import { CalendarDays, CheckCircle2, Clock, XCircle } from 'lucide-react'
 import { PageHeader, Panel, StatGrid, StatusBadge } from '../admin/modules/_shared'
 import { getMyProfile, getAttendanceSummary } from '../../api/students'
 import { myRecords } from '../../api/attendance'
+import { useTheme } from '../../context/ThemeContext'
 
 const label = status => status === 'PRESENT' ? 'Present' : status === 'LATE' ? 'Late' : status === 'ABSENT' ? 'Absent' : status
 
 export default function Attendance() {
+  const { colors } = useTheme()
   const { data: profile } = useQuery({ queryKey: ['me'], queryFn: getMyProfile })
   const { data: summary } = useQuery({ queryKey: ['my-attendance-summary', profile?.id], queryFn: () => getAttendanceSummary(profile.id), enabled: !!profile?.id })
   const { data: records = [] } = useQuery({ queryKey: ['my-records'], queryFn: myRecords })
@@ -49,11 +51,11 @@ export default function Attendance() {
             {courseAttendance.length ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={courseAttendance} margin={{ top: 8, right: 8, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#edf2f7" />
-                  <XAxis dataKey="code" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={colors.border} />
+                  <XAxis dataKey="code" axisLine={false} tickLine={false} tick={{ fill: colors.textMuted, fontSize: 11 }} />
                   <YAxis domain={[0, 100]} axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 11 }} />
-                  <Tooltip contentStyle={{ borderRadius: 10, border: '1px solid #e2e8f0', fontSize: 12 }} />
-                  <Bar dataKey="percent" fill="#2563eb" radius={[6, 6, 0, 0]} maxBarSize={48} name="Attendance %" />
+                  <Tooltip contentStyle={{ borderRadius: 8, border: `1px solid ${colors.border}`, backgroundColor: colors.card, color: colors.text, fontSize: 12 }} />
+                  <Bar dataKey="percent" fill={colors.accent} radius={[4, 4, 0, 0]} maxBarSize={48} name="Attendance %" />
                 </BarChart>
               </ResponsiveContainer>
             ) : <div className="grid h-full place-items-center text-slate-500">No attendance data yet.</div>}

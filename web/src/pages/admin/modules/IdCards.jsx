@@ -1,9 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { QRCodeSVG } from 'qrcode.react'
-import { AlertTriangle, CheckCircle2, Clock, CreditCard, Filter, GraduationCap, LayoutGrid, List, Printer, ShieldCheck } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, CreditCard, Filter, GraduationCap, LayoutGrid, List, Printer, ShieldCheck, XCircle } from 'lucide-react'
 import { listIdCards } from '../../../api/idcards'
-import { EmptyState, InitialAvatar, PageHeader, SearchInput, StatGrid, StatusBadge, TableEmpty, inputClass } from './_shared'
+import { Toast } from '../../../components'
+import { EmptyState, InitialAvatar, PageHeader, RowActions, SearchInput, StatGrid, StatusBadge, TableEmpty, inputClass, useToast } from './_shared'
+
+const decorateCard = (card) => ({
+  ...card,
+  initials: initialsOf(card.name),
+  printCount: card.printCount || 0,
+  issuedOn: card.issuedOn || null,
+})
 
 function initialsOf(name = '') {
   return name.split(' ').filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || '?'
@@ -16,6 +24,7 @@ export default function IdCards() {
   const [program, setProgram] = useState('All Programs')
   const [status, setStatus] = useState('All Statuses')
   const [view, setView] = useState('grid')
+  const { message: toast, notify } = useToast()
 
   useEffect(() => {
     setCards(fetched.map(card => ({
@@ -32,14 +41,40 @@ export default function IdCards() {
     return matchesSearch && (program === 'All Programs' || card.program === program) && (status === 'All Statuses' || card.status === status)
   }), [cards, search, program, status])
 
-  const printCard = (id) => setCards(current => current.map(card => card.id === id ? { ...card, status: 'Printed', issuedOn: card.issuedOn || new Date().toLocaleDateString(), printCount: (card.printCount || 0) + 1 } : card))
-  const advanceCard = (id) => setCards(current => current.map(card => card.id === id ? { ...card, status: 'Ready to Print', validUntil: card.status === 'Expired' ? '31 Jul 2027' : card.validUntil } : card))
-  const printReady = () => setCards(current => current.map(card => card.status === 'Ready to Print' ? { ...card, status: 'Printed', issuedOn: new Date().toLocaleDateString(), printCount: (card.printCount || 0) + 1 } : card))
+  const printCard = (id) => {
+    const card = cards.find(item => item.id === id)
+    setCards(current => current.map(item => item.id === id ? { ...item, status: 'Printed', issuedOn: item.issuedOn || new Date().toLocaleDateString(), printCount: (item.printCount || 0) + 1 } : item))
+    notify(card?.status === 'Printed' ? `Reprinted card for ${card.name}` : `Printed card for ${card?.name || 'student'}`)
+  }
+  const advanceCard = (id) => {
+    const card = cards.find(item => item.id === id)
+    setCards(current => current.map(item => item.id === id ? { ...item, status: 'Ready to Print', validUntil: item.status === 'Expired' ? '31 Jul 2027' : item.validUntil } : item))
+    notify(card?.status === 'Expired' ? `Renewed card for ${card.name}` : `Approved card for ${card?.name || 'student'}`)
+  }
+  const rejectCard = (id) => {
+    const card = cards.find(item => item.id === id)
+    setCards(current => current.map(item => item.id === id ? { ...item, status: 'Pending Approval' } : item))
+    notify(`Card for ${card?.name || 'student'} sent back for corrections`)
+  }
+  const printReady = () => {
+    const ready = cards.filter(card => card.status === 'Ready to Print')
+    if (!ready.length) {
+      notify('No approved cards are waiting in the print queue')
+      return
+    }
+    setCards(current => current.map(card => card.status === 'Ready to Print' ? { ...card, status: 'Printed', issuedOn: new Date().toLocaleDateString(), printCount: (card.printCount || 0) + 1 } : card))
+    notify(`Printing ${ready.length} approved card${ready.length > 1 ? 's' : ''}`)
+  }
+
+  const queue = () => {
+    setStatus('Ready to Print')
+    notify(`${cards.filter(card => card.status === 'Ready to Print').length} cards in the print queue`)
+  }
 
   return (
     <div className="sc-page bg-slate-50">
       <PageHeader title="Student ID Cards" subtitle="Review digital card previews and manage approval and print queues" icon={CreditCard}>
-        <button className="sc-btn sc-btn-outline sc-btn-sm" onClick={() => setStatus('Ready to Print')}><Clock size={15} /> Print queue</button>
+        <button className="sc-btn sc-btn-outline sc-btn-sm" onClick={queue}><Clock size={15} /> Print queue</button>
         <button className="sc-btn sc-btn-primary sc-btn-sm" onClick={printReady}><Printer size={15} /> Print ready cards</button>
       </PageHeader>
 
@@ -70,7 +105,7 @@ export default function IdCards() {
               <div className="relative p-5">
                 <div className="absolute inset-y-0 left-0 w-1 bg-blue-600" />
                 <div className="flex gap-4">
-                  <InitialAvatar name={card.name} initials={card.initials} className="h-20 w-20 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 text-xl ring-4 ring-blue-50" />
+                  <InitialAvatar name={card.name} initials={card.initials} className="h-20 w-20 rounded-lg bg-[var(--sc-accent-soft)] text-xl text-[var(--sc-accent)] ring-2 ring-[var(--sc-border)]" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-base font-bold text-slate-800">{card.name}</p>
                     <p className="mt-1 font-mono text-xs font-semibold text-blue-600">{card.idNo || card.studentId}</p>
@@ -96,10 +131,15 @@ export default function IdCards() {
         </div>
       ) : <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-slate-500">No ID cards match the selected filters.</div> : (
         <div className="sc-table-wrap overflow-x-auto"><table className="sc-table min-w-[1000px]"><thead><tr><th>Student</th><th>Student ID</th><th>Program</th><th>Valid Until</th><th>Issued On</th><th>Prints</th><th>Status</th><th>Action</th></tr></thead><tbody>
-          {filteredCards.map(card => <tr key={card.id}><td><div className="flex items-center gap-2"><InitialAvatar name={card.name} initials={card.initials} /><span className="font-semibold text-slate-800">{card.name}</span></div></td><td className="font-mono text-xs font-semibold text-blue-600">{card.idNo || card.studentId}</td><td><p className="text-xs font-semibold text-slate-700">{card.program}</p><p className="text-xs text-slate-400">{card.section}</p></td><td className="text-xs text-slate-600">{card.validUntil}</td><td className="text-xs text-slate-600">{card.issuedOn || '—'}</td><td className="text-xs font-semibold text-slate-700">{card.printCount}</td><td><StatusBadge status={card.status} /></td><td>{card.status === 'Ready to Print' || card.status === 'Printed' ? <button onClick={() => printCard(card.id)} className="sc-btn sc-btn-outline sc-btn-sm"><Printer size={14} />{card.status === 'Printed' ? 'Reprint' : 'Print'}</button> : <button onClick={() => advanceCard(card.id)} className="sc-btn sc-btn-outline sc-btn-sm"><ShieldCheck size={14} />{card.status === 'Expired' ? 'Renew' : 'Approve'}</button>}</td></tr>)}
+          {filteredCards.map(card => <tr key={card.id}><td><div className="flex items-center gap-2"><InitialAvatar name={card.name} initials={card.initials} /><span className="font-semibold text-slate-800">{card.name}</span></div></td><td className="font-mono text-xs font-semibold text-blue-600">{card.idNo || card.studentId}</td><td><p className="text-xs font-semibold text-slate-700">{card.program}</p><p className="text-xs text-slate-400">{card.section}</p></td><td className="text-xs text-slate-600">{card.validUntil}</td><td className="text-xs text-slate-600">{card.issuedOn || '—'}</td><td className="text-xs font-semibold text-slate-700">{card.printCount}</td><td><StatusBadge status={card.status} /></td><td><RowActions actions={[
+            { icon: Printer, label: card.status === 'Printed' ? 'Reprint' : 'Print', tone: 'edit', hidden: !['Ready to Print', 'Printed'].includes(card.status), onClick: () => printCard(card.id) },
+            { icon: ShieldCheck, label: card.status === 'Expired' ? 'Renew' : 'Approve', tone: 'success', hidden: ['Ready to Print', 'Printed'].includes(card.status), onClick: () => advanceCard(card.id) },
+            { icon: XCircle, label: 'Send back for corrections', tone: 'danger', hidden: card.status !== 'Ready to Print', onClick: () => rejectCard(card.id) },
+          ]} /></td></tr>)}
           {filteredCards.length === 0 && <TableEmpty colSpan={8} />}
         </tbody></table></div>
       )}
+      <Toast message={toast} />
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Edit, Trash2, Search, BookOpen, Target, Users, Layers, X } from 'lucide-react'
 import { listSkills, createSkill, updateSkill, deleteSkill, listCareerPaths, listPrerequisites, deletePrerequisite, addPrerequisite } from '../../api/roadmap'
+import { TabBar } from './modules/_shared'
 
 const tabs = [
   { id: 'skills', label: 'Skills', icon: BookOpen },
@@ -64,13 +65,7 @@ export default function SkillsCatalog() {
         <button onClick={openAddSkill} className="sc-btn sc-btn-primary sc-btn-sm"><Plus size={16} /> Add Skill</button>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-6">
-        {tabs.map(tab => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition ${activeTab === tab.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-            <tab.icon size={16} /> {tab.label}
-          </button>
-        ))}
-      </div>
+      <TabBar tabs={tabs} value={activeTab} onChange={setActiveTab} />
 
       {activeTab === 'skills' && (
         <>

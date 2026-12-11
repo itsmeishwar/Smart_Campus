@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Edit, Trash2, Building2, GraduationCap, Calendar, Users, BookOpen, X } from 'lucide-react'
+import { Plus, Edit, Trash2, Building2, GraduationCap, Calendar, Users, BookOpen } from 'lucide-react'
 import { departments, programs, terms, sections, courses } from '../../api/academic'
+import { Modal, RowActions } from '../../components'
+import { TabBar } from './modules/_shared'
 
 const tabs = [
   { id: 'departments', label: 'Departments', icon: Building2 },
@@ -82,10 +84,10 @@ export default function AcademicStructure() {
   const Row = ({ children, onEdit, onDelete }) => (
     <div className="flex items-center justify-between gap-3 py-2.5 px-3 rounded-lg hover:bg-slate-50">
       {children}
-      <div className="flex shrink-0 gap-2">
-        <button onClick={onEdit} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded" title="Edit"><Edit size={15} /></button>
-        <button onClick={onDelete} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded" title="Deactivate"><Trash2 size={15} /></button>
-      </div>
+      <RowActions actions={[
+        { icon: Edit, label: 'Edit', tone: 'edit', onClick: onEdit },
+        { icon: Trash2, label: 'Deactivate', tone: 'danger', onClick: onDelete },
+      ]} />
     </div>
   )
 
@@ -220,13 +222,7 @@ export default function AcademicStructure() {
         <button onClick={openAdd} className="sc-btn sc-btn-primary sc-btn-sm"><Plus size={16} /> Add {activeTab.slice(0, -1)}</button>
       </div>
 
-      <div className="flex overflow-x-auto gap-1 mb-6 pb-1">
-        {tabs.map(tab => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`px-4 py-2 text-xs font-bold text-white rounded-md whitespace-nowrap transition-opacity flex items-center gap-2 ${activeTab === tab.id ? 'bg-slate-900 ring-2 ring-offset-2 ring-blue-500' : 'bg-slate-600 opacity-80 hover:opacity-100'}`}>
-            <tab.icon size={14} /> {tab.label}
-          </button>
-        ))}
-      </div>
+      <TabBar tabs={tabs} value={activeTab} onChange={setActiveTab} />
 
       <div className="bg-white rounded-xl border shadow-sm">
         <div className="p-4 border-b"><h3 className="text-lg font-semibold text-slate-800 capitalize">{activeTab}</h3></div>
@@ -239,37 +235,28 @@ export default function AcademicStructure() {
         </div>
       </div>
 
-      {modal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="fixed inset-0 bg-black/40" onClick={() => setModal(null)} />
-          <div className="relative w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900">{modal.id ? 'Edit' : 'Add'} {modal.type.slice(0, -1)}</h2>
-              <button onClick={() => setModal(null)} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
-            </div>
-            <div className="space-y-4">
-              {field('Name', 'name')}
-              {modal.type === 'departments' && field('Code', 'code')}
-              {modal.type === 'departments' && field('Description', 'description')}
-              {modal.type === 'programs' && field('Code', 'code')}
-              {modal.type === 'programs' && select('Department', 'departmentId', deptData.map(d => ({ value: d.id, label: d.name })))}
-              {modal.type === 'programs' && field('Duration (terms)', 'durationTerms', { type: 'number', min: 1 })}
-              {modal.type === 'terms' && select('Program', 'programId', progData.map(p => ({ value: p.id, label: p.name })))}
-              {modal.type === 'terms' && field('Order number', 'orderNo', { type: 'number', min: 1 })}
-              {modal.type === 'sections' && select('Program', 'programId', progData.map(p => ({ value: p.id, label: p.name })))}
-              {modal.type === 'sections' && select('Term', 'termId', termData.map(t => ({ value: t.id, label: `${progName(t.programId)} — ${t.name}` })))}
-              {modal.type === 'courses' && field('Code', 'code')}
-              {modal.type === 'courses' && select('Term', 'termId', termData.map(t => ({ value: t.id, label: `${progName(t.programId)} — ${t.name}` })))}
-              {modal.type === 'courses' && field('Credit hours', 'creditHours', { type: 'number', min: 1 })}
-              <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={!!form.active} onChange={e => set('active', e.target.checked)} /> Active</label>
-            </div>
-            <div className="mt-6 flex gap-3">
-              <button onClick={() => setModal(null)} className="sc-btn sc-btn-outline flex-1">Cancel</button>
-              <button onClick={submit} disabled={!form.name || save.isPending} className="sc-btn sc-btn-primary flex-1">{save.isPending ? 'Saving…' : 'Save'}</button>
-            </div>
-          </div>
+      <Modal open={Boolean(modal)} onClose={() => setModal(null)} title={`${modal?.id ? 'Edit' : 'Add'} ${modal?.type.slice(0, -1) || ''}`} size="lg">
+        <div className="space-y-4">
+          {field('Name', 'name')}
+          {modal?.type === 'departments' && field('Code', 'code')}
+          {modal?.type === 'departments' && field('Description', 'description')}
+          {modal?.type === 'programs' && field('Code', 'code')}
+          {modal?.type === 'programs' && select('Department', 'departmentId', deptData.map(d => ({ value: d.id, label: d.name })))}
+          {modal?.type === 'programs' && field('Duration (terms)', 'durationTerms', { type: 'number', min: 1 })}
+          {modal?.type === 'terms' && select('Program', 'programId', progData.map(p => ({ value: p.id, label: p.name })))}
+          {modal?.type === 'terms' && field('Order number', 'orderNo', { type: 'number', min: 1 })}
+          {modal?.type === 'sections' && select('Program', 'programId', progData.map(p => ({ value: p.id, label: p.name })))}
+          {modal?.type === 'sections' && select('Term', 'termId', termData.map(t => ({ value: t.id, label: `${progName(t.programId)} — ${t.name}` })))}
+          {modal?.type === 'courses' && field('Code', 'code')}
+          {modal?.type === 'courses' && select('Term', 'termId', termData.map(t => ({ value: t.id, label: `${progName(t.programId)} — ${t.name}` })))}
+          {modal?.type === 'courses' && field('Credit hours', 'creditHours', { type: 'number', min: 1 })}
+          <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={!!form.active} onChange={e => set('active', e.target.checked)} /> Active</label>
         </div>
-      )}
+        <div className="mt-6 flex gap-3">
+          <button onClick={() => setModal(null)} className="sc-btn sc-btn-outline flex-1">Cancel</button>
+          <button onClick={submit} disabled={!form.name || save.isPending} className="sc-btn sc-btn-primary flex-1">{save.isPending ? 'Saving…' : 'Save'}</button>
+        </div>
+      </Modal>
     </div>
   )
 }

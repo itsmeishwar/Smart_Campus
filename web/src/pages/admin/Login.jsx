@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { BookOpen, CheckCircle2, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, User, Users } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, GraduationCap, Lock, ShieldCheck, User, Users } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
-import logo from '../../assets/logo.png'
+import { useTheme } from '../../context/ThemeContext'
+import BrandLogo from '../../components/BrandLogo'
 
 const demoAccounts = {
   ADMIN: { username: 'admin', password: 'admin123', label: 'Administrator', icon: ShieldCheck },
@@ -13,6 +14,7 @@ const demoAccounts = {
 
 export default function Login() {
   const { login, logout } = useAuth()
+  const { palette, mode } = useTheme()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [role, setRole] = useState('ADMIN')
@@ -58,50 +60,123 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f4f7fb] p-4 sm:p-8">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_24px_70px_rgba(15,23,42,0.12)] lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="relative hidden overflow-hidden bg-slate-900 p-10 text-white lg:flex lg:flex-col lg:justify-between">
-          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blue-600/20 blur-3xl" />
-          <div className="absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
-          <div className="relative">
-            <div className="flex items-center gap-3">
-              <img src={logo} alt="Smart Campus Logo" className="h-12 w-auto drop-shadow-lg" style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))' }} />
-              <div><p className="text-lg font-extrabold">Smart Campus</p><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400">Institute portal</p></div>
-            </div>
-            <h1 className="mt-14 max-w-sm text-4xl font-extrabold leading-tight tracking-tight">One campus.<br /><span className="text-blue-400">Every connection.</span></h1>
-            <p className="mt-5 max-w-sm text-sm leading-7 text-slate-300">Manage academics, attendance, learning resources, and student success from one unified workspace.</p>
-          </div>
-          <div className="relative space-y-4">
-            {['Secure role-based access', 'Real-time campus insights', 'Built for administrators, teachers, and students'].map(item => <div key={item} className="flex items-center gap-3 text-sm text-slate-300"><span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-500/15 text-emerald-400"><CheckCircle2 size={14} /></span>{item}</div>)}
-          </div>
+    <div className="flex min-h-screen bg-[var(--sc-bg)]">
+      {/* Brand panel — flat solid colour, no gradient or glow */}
+      <aside className="hidden w-[44%] flex-col justify-between border-r border-[var(--sc-border)] p-12 lg:flex" style={{ backgroundColor: 'var(--sc-primary)' }}>
+        <BrandLogo size="lg" name="Smart Campus" subtitle="Institute portal" onDark />
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--sc-on-primary)] opacity-55">Unified campus workspace</p>
+          <h1 className="mt-4 max-w-sm text-[34px] font-extrabold leading-[1.15] tracking-tight text-[var(--sc-on-primary)]">
+            One campus.<br />Every connection.
+          </h1>
+          <p className="mt-5 max-w-sm text-sm leading-7 text-[var(--sc-on-primary)] opacity-65">
+            Academics, attendance, learning resources and student success — managed from a single console.
+          </p>
         </div>
+        <div className="space-y-3">
+          {['Role-based secure access', 'Real-time campus insights', 'Built for admins, teachers and students'].map(item => (
+            <div key={item} className="flex items-center gap-3 text-[13px] text-[var(--sc-on-primary)] opacity-70">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--sc-on-primary)] opacity-70" />
+              {item}
+            </div>
+          ))}
+        </div>
+      </aside>
 
-        <div className="p-6 sm:p-10 lg:p-12">
-          <div className="mb-8 lg:hidden"><div className="flex items-center gap-3"><img src={logo} alt="Smart Campus Logo" className="h-11 w-auto" /><div><p className="font-extrabold text-slate-900">Smart Campus</p><p className="text-xs text-slate-400">Institute portal</p></div></div></div>
-          <div className="mb-7"><p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-600">Welcome back</p><h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">Sign in to your account</h2><p className="mt-2 text-sm text-slate-500">Choose your portal and enter your credentials.</p></div>
-
-          <div className="mb-6 grid grid-cols-3 gap-2">
-            {Object.entries(demoAccounts).map(([key, account]) => (
-              <button type="button" key={key} onClick={() => changeRole(key)} className={`flex flex-col items-center gap-2 rounded-xl border px-2 py-3 text-xs font-bold transition ${role === key ? 'border-blue-500 bg-blue-50 text-blue-700 ring-2 ring-blue-100' : 'border-slate-200 text-slate-500 hover:border-slate-300 hover:bg-slate-50'}`}>
-                <account.icon size={19} />{account.label}
-              </button>
-            ))}
+      {/* Form panel */}
+      <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
+        <div className="w-full max-w-[400px]">
+          <div className="mb-8 lg:hidden">
+            <BrandLogo size="md" name="Smart Campus" subtitle="Institute portal" />
           </div>
 
-          <form onSubmit={submit}>
-            <label className="mb-1.5 block text-xs font-bold text-slate-700">Username</label>
-            <div className="relative mb-4"><User size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" /><input className="sc-input h-11 pl-10" autoComplete="username" value={username} onChange={event => setUsername(event.target.value)} placeholder={`Enter ${demoAccounts[role].label.toLowerCase()} username`} required /></div>
-            <label className="mb-1.5 block text-xs font-bold text-slate-700">Password</label>
-            <div className="relative mb-4"><Lock size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" /><input type={showPassword ? 'text' : 'password'} className="sc-input h-11 pl-10 pr-11" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} placeholder="Enter your password" required /><button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-700" aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
-            {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs leading-5 text-red-700">{error}</div>}
-            <button disabled={submitting} className="sc-btn sc-btn-primary h-11 w-full">{submitting ? 'Signing in...' : `Sign in as ${demoAccounts[role].label}`}</button>
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--sc-accent)]">Welcome back</p>
+          <h2 className="mt-2 text-[26px] font-extrabold tracking-tight text-[var(--sc-text-strong)]">Sign in to your account</h2>
+          <p className="mt-2 text-[13px] text-[var(--sc-text-muted)]">Choose your portal and enter your credentials.</p>
+
+          <div className="mt-7 grid grid-cols-3 gap-2">
+            {Object.entries(demoAccounts).map(([key, account]) => {
+              const selected = role === key
+              return (
+                <button
+                  type="button"
+                  key={key}
+                  onClick={() => changeRole(key)}
+                  aria-pressed={selected}
+                  className={`flex flex-col items-center gap-2 rounded-lg border px-2 py-3 text-[11px] font-bold transition ${selected
+                    ? 'border-[var(--sc-accent)] bg-[var(--sc-accent-soft)] text-[var(--sc-accent)]'
+                    : 'border-[var(--sc-border)] bg-[var(--sc-card)] text-[var(--sc-text-muted)] hover:border-[var(--sc-border-strong)] hover:text-[var(--sc-text)]'}`}
+                >
+                  <account.icon size={18} />
+                  {account.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <form onSubmit={submit} className="mt-6">
+            <label htmlFor="login-username" className="mb-1.5 block text-[11px] font-bold text-[var(--sc-text)]">Username</label>
+            <div className="relative mb-4">
+              <User size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sc-text-faint)]" aria-hidden="true" />
+              <input
+                id="login-username"
+                className="h-11 w-full rounded-lg border border-[var(--sc-border-strong)] bg-[var(--sc-card)] pl-10 pr-3 text-[13px] text-[var(--sc-text)] outline-none transition placeholder:text-[var(--sc-text-faint)] focus:border-[var(--sc-accent)]"
+                autoComplete="username"
+                value={username}
+                onChange={event => setUsername(event.target.value)}
+                placeholder={`Enter ${demoAccounts[role].label.toLowerCase()} username`}
+                required
+              />
+            </div>
+
+            <label htmlFor="login-password" className="mb-1.5 block text-[11px] font-bold text-[var(--sc-text)]">Password</label>
+            <div className="relative mb-4">
+              <Lock size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sc-text-faint)]" aria-hidden="true" />
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                className="h-11 w-full rounded-lg border border-[var(--sc-border-strong)] bg-[var(--sc-card)] pl-10 pr-11 text-[13px] text-[var(--sc-text)] outline-none transition placeholder:text-[var(--sc-text-faint)] focus:border-[var(--sc-accent)]"
+                autoComplete="current-password"
+                value={password}
+                onChange={event => setPassword(event.target.value)}
+                placeholder="Enter your password"
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--sc-text-faint)] transition hover:text-[var(--sc-text)]"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
+
+            {error && <div role="alert" className="mb-4 rounded-lg border border-[var(--sc-danger-border)] bg-[var(--sc-danger-bg)] px-3 py-2.5 text-xs leading-5 text-[var(--sc-danger)]">{error}</div>}
+
+            <button disabled={submitting} className="sc-btn sc-btn-primary h-11 w-full">
+              {submitting ? 'Signing in...' : <>Sign in as {demoAccounts[role].label} <ArrowRight size={15} /></>}
+            </button>
           </form>
 
-          <div className="my-5 flex items-center gap-3"><div className="h-px flex-1 bg-slate-200" /><span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Demo access</span><div className="h-px flex-1 bg-slate-200" /></div>
-          <button type="button" onClick={fillDemoAccount} className="sc-btn sc-btn-outline w-full"><BookOpen size={15} /> Fill {demoAccounts[role].label.toLowerCase()} demo credentials</button>
-          <p className="mt-4 text-center text-[11px] leading-5 text-slate-400">Demo: admin / admin123 • teacher / teacher123 • student / student123</p>
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-[var(--sc-border)]" />
+            <span className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--sc-text-faint)]">Demo access</span>
+            <div className="h-px flex-1 bg-[var(--sc-border)]" />
+          </div>
+
+          <button type="button" onClick={fillDemoAccount} className="sc-btn sc-btn-outline w-full">
+            Fill {demoAccounts[role].label.toLowerCase()} demo credentials
+          </button>
+
+          <p className="mt-4 text-center text-[11px] leading-5 text-[var(--sc-text-faint)]">
+            admin / admin123 • teacher / teacher123 • student / student123
+          </p>
+          <p className="mt-1 text-center text-[10px] uppercase tracking-[0.1em] text-[var(--sc-text-faint)]">
+            {palette} theme • {mode} mode
+          </p>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

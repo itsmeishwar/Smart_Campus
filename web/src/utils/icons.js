@@ -71,6 +71,12 @@ import {
   UserCheck,
   UserX,
   UserMinus,
+  Library,
+  Sparkles,
+  Megaphone,
+  ScrollText,
+  Award,
+  CalendarCheck,
 } from 'lucide-react'
 
 export const iconMap = {
@@ -146,6 +152,12 @@ export const iconMap = {
   UserCheck,
   UserX,
   UserMinus,
+  Library,
+  Sparkles,
+  Megaphone,
+  ScrollText,
+  Award,
+  CalendarCheck,
 }
 
 export function getIcon(name) {
