@@ -8,10 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.core.deps import require_role, current_user
-from app.core.config import settings
+from app.core.deps import require_role
 from app.models.user import (AttendanceSession, AttendanceRecord, AttendanceAudit,
-                             Student, Teacher, Course, Section, Enrollment, User)
+                             Student, Teacher, Course, Section, Enrollment)
 
 router = APIRouter(prefix="/api/attendance", tags=["attendance"])
 

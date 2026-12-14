@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 from typing import Optional
 from app.db.session import get_db
-from app.core.deps import require_role, current_user
+from app.core.deps import require_role
 from app.core.security import hash_password
 from app.models.user import User, Teacher, Department, CourseAssignment
 

@@ -22,7 +22,7 @@ export default function Students() {
   const { message: toast, notify } = useToast()
   const qc = useQueryClient()
 
-  const { data: data = [], isLoading } = useQuery({ queryKey: ['students'], queryFn: () => listStudents() })
+  const { data = [], isLoading } = useQuery({ queryKey: ['students'], queryFn: () => listStudents() })
   const { data: programList = [] } = useQuery({ queryKey: ['programs'], queryFn: programsApi.list })
   const { data: sectionList = [] } = useQuery({ queryKey: ['sections'], queryFn: sectionsApi.list })
 

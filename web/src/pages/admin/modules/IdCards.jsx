@@ -4,14 +4,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { AlertTriangle, CheckCircle2, Clock, CreditCard, Filter, GraduationCap, LayoutGrid, List, Printer, ShieldCheck, XCircle } from 'lucide-react'
 import { listIdCards } from '../../../api/idcards'
 import { Toast } from '../../../components'
-import { EmptyState, InitialAvatar, PageHeader, RowActions, SearchInput, StatGrid, StatusBadge, TableEmpty, inputClass, useToast } from './_shared'
-
-const decorateCard = (card) => ({
-  ...card,
-  initials: initialsOf(card.name),
-  printCount: card.printCount || 0,
-  issuedOn: card.issuedOn || null,
-})
+import { InitialAvatar, PageHeader, RowActions, SearchInput, StatGrid, StatusBadge, TableEmpty, inputClass, useToast } from './_shared'
 
 function initialsOf(name = '') {
   return name.split(' ').filter(Boolean).slice(0, 2).map(part => part[0]).join('').toUpperCase() || '?'

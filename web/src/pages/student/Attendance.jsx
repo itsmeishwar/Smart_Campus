@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { CalendarDays, CheckCircle2, Clock, XCircle } from 'lucide-react'
+import { CalendarDays, CheckCircle2, XCircle } from 'lucide-react'
 import { PageHeader, Panel, StatGrid, StatusBadge } from '../admin/modules/_shared'
 import { getMyProfile, getAttendanceSummary } from '../../api/students'
 import { myRecords } from '../../api/attendance'

@@ -53,7 +53,7 @@ export default function Login() {
     } catch (e) {
       setError(e?.message === 'Invalid credentials'
         ? 'Invalid username or password. Try one of the demo accounts below.'
-        : 'Sign-in failed. Please try again.')
+        : 'Sign-in failed. Make sure the backend is running (npm run dev in the project root), then try again.')
     } finally {
       setSubmitting(false)
     }
@@ -154,7 +154,7 @@ export default function Login() {
 
             {error && <div role="alert" className="mb-4 rounded-lg border border-[var(--sc-danger-border)] bg-[var(--sc-danger-bg)] px-3 py-2.5 text-xs leading-5 text-[var(--sc-danger)]">{error}</div>}
 
-            <button disabled={submitting} className="sc-btn sc-btn-primary h-11 w-full">
+            <button type="submit" disabled={submitting} className="sc-btn sc-btn-primary h-11 w-full">
               {submitting ? 'Signing in...' : <>Sign in as {demoAccounts[role].label} <ArrowRight size={15} /></>}
             </button>
           </form>

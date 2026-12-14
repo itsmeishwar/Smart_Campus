@@ -54,5 +54,3 @@ export const client = {
   patch: (path, data, config) => request('PATCH', path, { ...config, data }),
   delete: (path, config) => request('DELETE', path, config),
 }
-
-export const API_BASE_URL = API_URL

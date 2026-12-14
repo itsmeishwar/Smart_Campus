@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, CalendarDays, FileText, Users } from 'lucide-react'
+import { BookOpen, CalendarDays, Users } from 'lucide-react'
 import { PageHeader, Panel, StatusBadge, ProgressBar, InitialAvatar, TableEmpty } from '../admin/modules/_shared'
 import { listMyCourses } from '../../api/courses'
 import { listStudents } from '../../api/students'

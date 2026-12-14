@@ -4,7 +4,7 @@ from pydantic import BaseModel
 from typing import Optional
 from app.db.session import get_db
 from app.core.deps import current_user, require_role
-from app.models.user import User, Institution, FeatureFlag
+from app.models.user import Institution, FeatureFlag
 
 router = APIRouter(prefix="/api", tags=["config"])
 
@@ -52,11 +52,6 @@ def get_config(u=Depends(current_user), db: Session = Depends(get_db)):
                    "section": "Section", "course": "Course"},
         "features": feature_map(db),
     }
-
-
-@router.get("/me")
-def me(u=Depends(current_user)):
-    return {"id": u.id, "name": u.username, "role": u.role}
 
 
 @router.get("/institution")

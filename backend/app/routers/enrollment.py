@@ -151,7 +151,7 @@ def my_students(u=Depends(current_user), db: Session = Depends(get_db)):
 
 @router.get("/me/courses")
 def my_courses(u=Depends(current_user), db: Session = Depends(get_db)):
-    from app.models.user import AttendanceRecord, AttendanceSession, Department
+    from app.models.user import AttendanceRecord, AttendanceSession
     courses = []
     if u.role == "TEACHER":
         t = db.query(Teacher).filter(Teacher.user_id == u.id).first()

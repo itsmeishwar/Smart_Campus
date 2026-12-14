@@ -30,8 +30,3 @@ export default function BrandLogo({
     </div>
   )
 }
-
-/** Image-only mark for compact spots. */
-export function BrandMark({ className = 'h-9 w-9' }) {
-  return <img src={logoEmblem} alt="Institute logo" className={`${className} object-contain`} />
-}

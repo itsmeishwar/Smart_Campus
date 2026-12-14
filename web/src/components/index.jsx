@@ -1,19 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 
-export function StatCard({ title, value, icon, meta }) {
-  return (
-    <div className="sc-stat-card">
-      {icon && <div className="sc-stat-icon">{icon}</div>}
-      <div className="min-w-0">
-        <div className="sc-stat-label">{title}</div>
-        <div className="sc-stat-value">{value}</div>
-        {meta && <div className="sc-stat-meta">{meta}</div>}
-      </div>
-    </div>
-  )
-}
-
 export function EmptyState({ text = 'No records found', icon }) {
   return (
     <div className="sc-empty">
@@ -67,19 +54,6 @@ export function ConfirmDialog({ open, onConfirm, onCancel, message }) {
 export function Toast({ message }) {
   if (!message) return null
   return <div role="status" className="fixed bottom-5 right-5 z-[110] rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl animate-toast-in">{message}</div>
-}
-
-export function ComingSoonCard({ icon: Icon, name, description }) {
-  return (
-    <div className="sc-panel p-5">
-      <div className="mb-3 flex items-center gap-3">
-        {Icon && <div className="sc-stat-icon"><Icon size={20} /></div>}
-        <h3 className="font-bold text-slate-800">{name}</h3>
-      </div>
-      <p className="mb-4 text-sm leading-6 text-slate-500">{description}</p>
-      <span className="sc-badge sc-badge-neutral">Planned for v2</span>
-    </div>
-  )
 }
 
 export function DataTable({ columns, data, emptyText = 'No records found' }) {

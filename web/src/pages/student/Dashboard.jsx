@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, Bell, CalendarDays, CheckCircle2, Clock, MapPin, TrendingUp } from 'lucide-react'
+import { BookOpen, CalendarDays, CheckCircle2, Clock, MapPin, TrendingUp } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { PageHeader, Panel, StatGrid, StatusBadge, ProgressBar } from '../admin/modules/_shared'
 import { listMyCourses } from '../../api/courses'

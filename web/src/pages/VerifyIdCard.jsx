@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { BadgeCheck, GraduationCap, ShieldAlert, ShieldCheck } from 'lucide-react'
+import { BadgeCheck, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { verifyCard } from '../api/idcards'
 import BrandLogo from '../components/BrandLogo'
 

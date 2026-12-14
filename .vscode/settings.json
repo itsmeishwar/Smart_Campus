@@ -1,0 +1,21 @@
+{
+  // Keep the Explorer focused on project source files.
+  // Dependency/cache folders still exist on disk (and are git-ignored),
+  // they are just not shown when presenting the project.
+  "files.exclude": {
+    "**/.git": true,
+    "**/.vscode": true,
+    "**/node_modules": true,
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/dist": true,
+    "**/.env": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.venv": true,
+    "**/__pycache__": true,
+    "**/dist": true
+  }
+}

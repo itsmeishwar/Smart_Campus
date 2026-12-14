@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, UserCheck, Users, Edit, Trash2, Search, X } from 'lucide-react'
+import { Plus, UserCheck, Users, Edit, Trash2, X } from 'lucide-react'
 import { PageHeader, RowActions, SearchInput, StatGrid, StatusBadge, TableEmpty, InitialAvatar, TabBar, inputClass } from './modules/_shared'
 import { departments as departmentsApi, programs as programsApi, terms as termsApi, sections as sectionsApi, courses as coursesApi } from '../../api/academic'
 import { listTeachers } from '../../api/teachers'
@@ -66,7 +66,7 @@ export default function Enrollment() {
     onSuccess: invalidate,
   })
 
-  const assignmentRows = useMemo(() => assignments.map(a => {
+  const assignmentRows = assignments.map(a => {
     const course = courseOf(a.courseId)
     const section = sectionOf(a.sectionId)
     const term = section ? termOf(section.termId) : null
@@ -85,9 +85,9 @@ export default function Enrollment() {
       teacherCode: teacher ? `TCH-${String(teacher.id).padStart(4, '0')}` : '—',
       designation: teacher?.designation || 'Faculty',
     }
-  }), [assignments, courses, sections, terms, programs, departments, teachers])
+  })
 
-  const enrollmentRows = useMemo(() => enrollments.map(e => {
+  const enrollmentRows = enrollments.map(e => {
     const student = studentOf(e.studentId)
     const section = student ? sectionOf(student.sectionId) : null
     const program = student ? programOf(student.programId) : null
@@ -101,7 +101,7 @@ export default function Enrollment() {
       courseName: course?.name || e.course || 'Unknown',
       courseCode: course?.code || '',
     }
-  }), [enrollments, students, sections, programs, courses])
+  })
 
   const q = search.toLowerCase()
   const filteredAssignments = assignmentRows.filter(a => `${a.courseName} ${a.courseCode} ${a.teacherName} ${a.sectionName}`.toLowerCase().includes(q))

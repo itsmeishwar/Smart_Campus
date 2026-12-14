@@ -8,10 +8,6 @@ export async function uploadResource(payload) {
   const { data } = await client.post('/resources', payload)
   return data
 }
-export async function updateResource(id, payload) {
-  const { data } = await client.put(`/resources/${id}`, payload)
-  return data
-}
 export async function deleteResource(id) {
   const { data } = await client.delete(`/resources/${id}`)
   return data

@@ -12,10 +12,6 @@ export async function completeStage(id) {
   const { data } = await client.put(`/roadmap/stages/${id}/complete`)
   return data
 }
-export async function getAttendanceSummary(id) {
-  const { data } = await client.get(`/students/${id}/attendance-summary`)
-  return data
-}
 
 // catalog helpers (admin)
 export async function listSkills() { const { data } = await client.get('/roadmap/skills'); return data }

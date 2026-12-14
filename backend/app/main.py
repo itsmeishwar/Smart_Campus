@@ -1,14 +1,18 @@
-from fastapi import Depends, FastAPI
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.core.config import settings
 from app.routers import (auth, config, teachers, students, dashboard, academic,
                          attendance, enrollment, idcards, library, notices, roadmap)
-from app.core.deps import current_user
 from app.db.session import Base, engine
 
 app = FastAPI(title="Smart Campus API")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:5174"],
+    allow_origins=sorted({
+        settings.FRONTEND_URL.rstrip("/"),
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    }),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -28,8 +32,3 @@ app.include_router(roadmap.router)
 app.include_router(dashboard.router)
 
 Base.metadata.create_all(bind=engine)
-
-
-@app.get("/api/me")
-def me(u=Depends(current_user)):
-    return {"id": u.id, "name": u.username, "role": u.role}
