@@ -69,7 +69,6 @@ for (const file of readdirSync(lockDir)) {
   } catch {
     record = null // corrupt/partial record: treated as stale below
   }
-
   if (record && onlyCommand && record.command !== onlyCommand) continue
   if (record && !sameRoot(record.root)) continue // another project's lock
 
